@@ -1026,17 +1026,41 @@ if st.session_state.universe is not None and not st.session_state.universe.empty
 else:
     st.info("まだ保存済みCSVはありません。最初にSBIのCSVを登録してください。")
 
-files = st.file_uploader("CSVを登録・差し替え（複数可）", type=["csv"], accept_multiple_files=True)
-if files:
+def register_uploaded_universe(widget_key):
+    files = st.session_state[widget_key]
+    st.session_state.pop("universe_upload_message", None)
+    if not files:
+        return
     try:
         universe = merge_uploaded(files)
         meta = save_saved_universe(universe, [f.name for f in files])
         st.session_state.universe = universe
         st.session_state.saved_meta = meta
         st.session_state.scan_results = None
-        st.success(f"{len(files)}ファイル・{len(universe)}銘柄を保存しました。次回から再アップロード不要です。")
+        st.session_state.universe_upload_message = (
+            "success", f"{len(files)}ファイル・{len(universe)}銘柄を保存しました。次回から再アップロード不要です。"
+        )
     except Exception as exc:
-        st.error(str(exc))
+        st.session_state.universe_upload_message = ("error", str(exc))
+
+
+upload_generation = st.session_state.get("universe_upload_generation", 0)
+upload_key = f"universe_csv_upload_{upload_generation}"
+st.file_uploader(
+    "CSVを登録・差し替え（複数可）",
+    type=["csv"],
+    accept_multiple_files=True,
+    key=upload_key,
+    on_change=register_uploaded_universe,
+    args=(upload_key,),
+)
+upload_message = st.session_state.get("universe_upload_message")
+if upload_message:
+    level, message = upload_message
+    if level == "success":
+        st.success(message)
+    else:
+        st.error(message)
 
 c1, c2 = st.columns(2)
 with c1:
@@ -1045,6 +1069,8 @@ with c1:
         st.session_state.universe = None
         st.session_state.saved_meta = None
         st.session_state.scan_results = None
+        st.session_state.universe_upload_generation = upload_generation + 1
+        st.session_state.pop("universe_upload_message", None)
         scan_items.clear()
         st.rerun()
 with c2:
