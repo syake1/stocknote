@@ -93,7 +93,7 @@ def download_daily_history(code):
     )
 
 
-def score_one(code, name, hist=None):
+def score_one(code, name, hist=None, *, watch_rows=None):
     h = hist if hist is not None else download_daily_history(code)
     if isinstance(h.columns, pd.MultiIndex):
         h.columns = h.columns.get_level_values(0)
@@ -107,7 +107,11 @@ def score_one(code, name, hist=None):
     ma75 = close.rolling(75).mean()
     ma200 = close.rolling(200).mean()
     trend = daily_trend_context(h)
-    if not trend or not trend["buy_eligible"]:
+    if not trend:
+        return None
+    if not trend["buy_eligible"] and (
+        watch_rows is None or trend["cloud_position"] != "雲の中"
+    ):
         return None
     # Daily trend filter: compare with five trading days ago.
     ma75_now, ma75_prev = ma75.iloc[-1], ma75.iloc[-6]
@@ -165,7 +169,32 @@ def score_one(code, name, hist=None):
         reversal or lower_wick_reversal
         or (px > prev_px and rv > prev_rsi)
     )
-    if not pullback_zone or not rebound_confirmed:
+    if (
+        watch_rows is not None
+        and std_now > 0
+        and px >= m200
+        and bb_position < 0
+        and low is not None
+        and pd.notna(low.iloc[-1])
+    ):
+        pending = []
+        if not bb_lower_touched:
+            pending.append("−2σ未到達")
+        if not rebound_confirmed:
+            pending.append("反発待ち")
+        if rv > 45:
+            pending.append("RSIが45超")
+        if bb_position > -0.5:
+            pending.append("下げ幅不足")
+        if not trend["buy_eligible"]:
+            pending.append("雲上への回復待ち")
+        watch_rows.append({
+            "code": code, "name": name or code, "price": px, "rsi": rv,
+            "bb_position": bb_position, "bb_lower": blo,
+            "bar_date": close.index[-1].strftime("%m/%d"),
+            "pending": pending,
+        })
+    if not trend["buy_eligible"] or not pullback_zone or not rebound_confirmed:
         return None
 
     buy_rsi = float(np.clip((45-rv)/17*35, 0, 35))
@@ -212,6 +241,26 @@ def build_discord_message(rows, total, meeting_label=MEETING_LABEL, now=None):
             )
     else:
         lines = [heading, f"母集団 {total}銘柄を確認しましたが、分析可能な買い候補はありませんでした。"]
+    return "\n".join(lines)
+
+
+def build_pullback_watch_message(rows, candidates, total):
+    buy_codes = {row["code"] for row in candidates}
+    eligible = [row for row in rows if row["code"] not in buy_codes]
+    eligible.sort(key=lambda row: (abs(row["bb_position"] + 2), row["code"]))
+    lines = [
+        "🔎 **Stocknote 押し目監視（買いサインではありません）**",
+        f"登録CSV {total}銘柄 / 買い候補 {len(candidates)}銘柄 / 押し目監視 {len(eligible)}銘柄",
+    ]
+    for row in eligible[:5]:
+        pending = "・".join(row["pending"]) or "ファンダ・順位など最終条件を確認"
+        lines.append(
+            f"**{row['code']} {row['name']}** / {row['bar_date']} 日足値 ¥{row['price']:,.0f}"
+            f" / −2σ ¥{row['bb_lower']:,.0f} / BB {row['bb_position']:.2f}σ"
+            f" / RSI {row['rsi']:.1f} / {pending}"
+        )
+    if not eligible:
+        lines.append("表示条件を満たす監視銘柄はありません。")
     return "\n".join(lines)
 
 
@@ -328,11 +377,12 @@ def main():
         if code:
             universe_by_code[code] = row.to_dict()
     results=[]
+    watch_rows = []
     short_technical = []
     for i,(code,name) in enumerate(items,1):
         try:
             hist = download_daily_history(code)
-            r=score_one(code,name,hist=hist)
+            r=score_one(code,name,hist=hist,watch_rows=watch_rows if SEND_MEETING else None)
             if r: results.append(r)
             short_row = short_technical_snapshot(code, name, hist)
             if short_row:
@@ -413,6 +463,7 @@ def main():
         sector_rows, rotation_patterns = [], []
     if SEND_MEETING:
         post_discord(candidates, len(items))
+        post_discord_text(build_pullback_watch_message(watch_rows, candidates, len(items)))
         post_discord_text(build_rotation_discord_message(sector_rows, rotation_patterns))
         post_discord_text(build_short_discord_message(short_rows, len(items)))
     notify(filter_new_notifications(events))
