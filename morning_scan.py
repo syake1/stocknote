@@ -180,6 +180,7 @@ def score_one(code, name, hist=None):
             "reversal":reversal,"lower_wick_reversal":lower_wick_reversal,
             "pullback_zone":pullback_zone,"rebound_confirmed":rebound_confirmed,
             "bb_position":bb_position,"ma75_touched":ma75_touched,
+            "entry_rule_version": ENTRY_RULE_VERSION,
             "bb_lower_touched":bb_lower_touched,
             "ma75_distance_pct":ma75_distance_pct,
             "ma75_slope":"flat_or_up","ma200_slope":"flat_or_up", **trend}
@@ -359,6 +360,8 @@ def main():
             judged.append(enriched)
     judged.sort(key=lambda x:x["score"], reverse=True)
     candidates = [row for row in judged if row["score"] >= MIN_SCORE][:TOP_N]
+    events = merge_new_candidates(candidates)
+    print(f"buy scan: {len(results)} technical matches / {len(candidates)} selected / {len(events)} newly saved")
     try:
         market_score = current_market_score()
     except Exception as exc:
@@ -412,9 +415,6 @@ def main():
         post_discord(candidates, len(items))
         post_discord_text(build_rotation_discord_message(sector_rows, rotation_patterns))
         post_discord_text(build_short_discord_message(short_rows, len(items)))
-    # This is an upsert, never a replacement: a zero-result scan leaves the
-    # active 14-day monitoring list untouched.
-    events = merge_new_candidates(candidates)
     notify(filter_new_notifications(events))
     print(
         f"new scan: {len(candidates)} buy candidates / {len(short_rows)} short watches "

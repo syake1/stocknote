@@ -153,7 +153,19 @@ if active_candidates:
 
             render_daily_chart(selected_active)
 else:
-    st.info("現在保存されている監視銘柄はありません。必要なときだけ下の「今すぐ再分析」を押してください。")
+    st.info("現在保存されている監視銘柄はありません。")
+
+with st.expander("📊 銘柄コードから日足チャートを開く", expanded=not active_candidates):
+    from stocknote_candidate_chart import render_daily_chart
+    from stocknote_candidate_view import candidate_code
+
+    chart_code_input = st.text_input("銘柄コード", placeholder="例：7203", key="standalone_daily_chart")
+    if chart_code_input.strip():
+        chart_code = candidate_code(chart_code_input)
+        if chart_code:
+            render_daily_chart({"code": chart_code})
+        else:
+            st.warning("4文字の銘柄コードを入力してください。")
 
 MARKETS = {
     "日経平均": "^N225", "日経225先物": "NKD=F", "SOX半導体指数": "^SOX",
