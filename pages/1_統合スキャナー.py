@@ -52,11 +52,7 @@ from stocknote_short import (
     short_reversal_confirmed,
     short_watch_reason,
 )
-from stocknote_surge import (
-    load_surge_backtest,
-    load_surge_candidates,
-    market_order_decision,
-)
+from stocknote_surge_view import render_saved_surge_candidates
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, load_rotation_history
 
@@ -102,6 +98,8 @@ with st.sidebar:
     st.caption("最低乖離率未満は除外し、条件到達後も反落確認までは売りサインにしません。")
 
 decline_price_column = PRICE_LABELS[decline_price_label]
+
+render_saved_surge_candidates()
 
 st.markdown("## 📌 現在監視中の候補")
 stored_active_candidates = load_active()
@@ -1303,8 +1301,8 @@ if st.session_state.scan_results is not None:
         )
         st.info(f"市場環境社員: {regime}  {market_score:.0f}/100　{market_note}")
 
-        tab_buy, tab_surge, tab_rotation, tab_short, tab_meeting, tab_decline_bt = st.tabs(
-            ["📈 買い候補", "🚀 急騰初動（全市場）", "🔁 循環セクター（参考）", "📉 空売り候補", "👥 AI社員会議", "下げ日数バックテスト"]
+        tab_buy, tab_rotation, tab_short, tab_meeting, tab_decline_bt = st.tabs(
+            ["📈 買い候補", "🔁 循環セクター（参考）", "📉 空売り候補", "👥 AI社員会議", "下げ日数バックテスト"]
         )
         with tab_buy:
             st.subheader(f"下げ日数カウンター買い候補（{count_min}〜{count_max}本目）")
@@ -1486,129 +1484,6 @@ if st.session_state.scan_results is not None:
                         show_buy_detail(row, market_score)
             else:
                 st.info("現在、10月9日基準の押し目条件を満たす銘柄はありません。")
-
-        with tab_surge:
-            st.subheader("東証全市場・翌朝成行候補")
-            st.caption(
-                "JPX公式のプライム・スタンダード・グロース全銘柄を早朝に一括走査します。"
-                "前日の終値までで判定し、翌営業日の始値で購入した過去検証が合格した条件だけを朝成候補にします。"
-            )
-            st.warning(
-                "注文は自動送信しません。SBIの寄付き気配が前日終値より3%以上高い場合、"
-                "または5%以上安い場合は成行見送りです。"
-            )
-            surge_rows, surge_meta = load_surge_candidates()
-            surge_backtest = load_surge_backtest()
-            if surge_meta:
-                updated_at = surge_meta.get("updated_at", "不明")
-                scanned_count = int(surge_meta.get("scanned", 0) or 0)
-                failed_count = int(surge_meta.get("failed", 0) or 0)
-                st.caption(
-                    f"全市場スキャン更新: {updated_at} / 対象 {scanned_count:,}銘柄 / "
-                    f"株価取得失敗 {failed_count:,}銘柄"
-                )
-                try:
-                    updated = pd.Timestamp(updated_at)
-                    if updated.tzinfo is None:
-                        updated = updated.tz_localize("Asia/Tokyo")
-                    else:
-                        updated = updated.tz_convert("Asia/Tokyo")
-                    age_hours = (pd.Timestamp.now(tz="Asia/Tokyo") - updated).total_seconds() / 3600
-                    if age_hours > 36:
-                        st.error("検証データが36時間以上更新されていません。朝成候補として使用しないでください。")
-                except Exception:
-                    st.warning("全市場スキャンの更新時刻を確認できません。")
-
-            if not surge_backtest.empty:
-                st.markdown("#### 朝成りバックテスト")
-                st.caption(
-                    "前日終値で初動を判定し、翌営業日の始値で成行購入、5営業日後の終値で比較しています。"
-                    "同一銘柄の重複シグナルは5営業日空けています。"
-                )
-                st.dataframe(
-                    surge_backtest,
-                    hide_index=True,
-                    width="stretch",
-                    column_config={
-                        "5日勝率%": st.column_config.NumberColumn(format="%.1f%%"),
-                        "5日平均損益%": st.column_config.NumberColumn(format="%+.2f%%"),
-                        "5日中央値%": st.column_config.NumberColumn(format="%+.2f%%"),
-                        "5日以内+5%到達率": st.column_config.NumberColumn(format="%.1f%%"),
-                        "平均最大DD%": st.column_config.NumberColumn(format="%+.2f%%"),
-                        "最大DD%": st.column_config.NumberColumn(format="%+.2f%%"),
-                    },
-                )
-
-            verification_passed = bool(surge_meta and surge_meta.get("verification_passed"))
-            threshold = surge_meta.get("verified_threshold") if surge_meta else None
-            if verification_passed:
-                st.success(f"朝成り検証合格：基礎点 {threshold}点以上を『朝成候補』として表示します。")
-            elif surge_meta:
-                st.error("朝成り検証は基準未達です。本日は『朝成候補』を出さず、監視だけにします。")
-            else:
-                st.info("全市場スキャンの初回実行待ちです。GitHub Actionsの完了後に結果が表示されます。")
-
-            if not surge_rows.empty:
-                display_columns = [
-                    "コード", "銘柄名", "市場", "業種", "判定", "急騰初動点", "判定日",
-                    "終値", "前日比%", "5日%", "出来高倍率", "売買代金億円",
-                    "20日高値距離%", "5日線上抜け", "週足", "理由", "翌朝の扱い",
-                ]
-                display_columns = [column for column in display_columns if column in surge_rows.columns]
-                render_clickable_stock_table(
-                    surge_rows[display_columns],
-                    key="all_market_surge_stocks",
-                    height=min(72 + 35 * len(surge_rows), 700),
-                    column_config={
-                        "急騰初動点": st.column_config.NumberColumn(format="%.1f"),
-                        "終値": st.column_config.NumberColumn(format="¥%,.1f"),
-                        "前日比%": st.column_config.NumberColumn(format="%+.2f%%"),
-                        "5日%": st.column_config.NumberColumn(format="%+.2f%%"),
-                        "出来高倍率": st.column_config.NumberColumn(format="%.2f倍"),
-                        "売買代金億円": st.column_config.NumberColumn(format="%.1f億円"),
-                        "20日高値距離%": st.column_config.NumberColumn(format="%+.2f%%"),
-                    },
-                )
-
-                morning_rows = surge_rows[surge_rows["判定"].eq("朝成候補")]
-                st.markdown("#### SBI寄付き気配の最終確認")
-                if morning_rows.empty:
-                    st.info("現在、バックテストを通過した朝成候補はありません。")
-                else:
-                    morning_by_label = {
-                        f"{row['コード']} {row['銘柄名']}": row
-                        for row in morning_rows.to_dict("records")
-                    }
-                    selected_label = st.selectbox(
-                        "気配値を確認する朝成候補",
-                        list(morning_by_label),
-                        key="surge_opening_check_stock",
-                    )
-                    selected_row = morning_by_label[selected_label]
-                    indicative_price = st.number_input(
-                        "SBIの寄付き気配値",
-                        min_value=0.0,
-                        value=0.0,
-                        step=1.0,
-                        key="surge_indicative_price",
-                    )
-                    decision, opening_gap = market_order_decision(
-                        indicative_price,
-                        selected_row["前日終値"],
-                    )
-                    if opening_gap is None:
-                        st.info(
-                            f"前日終値 ¥{float(selected_row['前日終値']):,.1f}。"
-                            "SBIの気配値を入力すると成行可否を表示します。"
-                        )
-                    elif decision == "成行条件内":
-                        st.success(f"成行条件内：気配ギャップ {opening_gap:+.2f}%")
-                    else:
-                        st.error(f"{decision}：気配ギャップ {opening_gap:+.2f}%")
-            elif surge_meta:
-                st.info("今回の全市場スキャンでは、監視条件を満たす急騰初動銘柄はありません。")
-
-            st.markdown("[JPX公式・東証上場銘柄一覧](https://www.jpx.co.jp/markets/statistics-equities/misc/01.html)")
 
         with tab_rotation:
             st.subheader("循環セクターの参考表示")
