@@ -1,6 +1,36 @@
+from datetime import datetime
+from zoneinfo import ZoneInfo
+
 import pandas as pd
 
 import morning_scan
+
+
+def test_meeting_backup_sends_only_parts_not_already_delivered(tmp_path, monkeypatch):
+    monkeypatch.setattr(morning_scan, "MEETING_STATE_PATH", tmp_path / "meeting.json")
+    now = datetime(2026, 11, 30, 5, 0, tzinfo=ZoneInfo("Asia/Tokyo"))
+
+    assert morning_scan.pending_meeting_parts(now=now) == [
+        "buy", "pullback", "rotation", "short"
+    ]
+    morning_scan.mark_meeting_part_sent("buy", now=now)
+
+    backup = datetime(2026, 11, 30, 8, 15, tzinfo=ZoneInfo("Asia/Tokyo"))
+    assert morning_scan.pending_meeting_parts(now=backup) == [
+        "pullback", "rotation", "short"
+    ]
+
+
+def test_manual_meeting_can_force_a_repeat(tmp_path, monkeypatch):
+    monkeypatch.setattr(morning_scan, "MEETING_STATE_PATH", tmp_path / "meeting.json")
+    now = datetime(2026, 11, 30, 5, 0, tzinfo=ZoneInfo("Asia/Tokyo"))
+    for part in morning_scan.MEETING_PARTS:
+        morning_scan.mark_meeting_part_sent(part, now=now)
+
+    assert morning_scan.pending_meeting_parts(now=now) == []
+    assert morning_scan.pending_meeting_parts(now=now, force=True) == [
+        "buy", "pullback", "rotation", "short"
+    ]
 
 
 def test_ma75_touch_is_required_within_recent_three_days():
@@ -94,3 +124,4 @@ def test_short_message_shows_watchlist_without_credit_confirmation():
     assert "75日線乖離 +8.4%" in message
     assert "反落確認 済" in message
     assert "SBIの売建可否を未確認" in message
+
