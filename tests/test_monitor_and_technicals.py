@@ -19,11 +19,24 @@ from stocknote_technicals import (
 
 
 class MonitorAndTechnicalTests(unittest.TestCase):
-    def test_baseline_pullback_does_not_require_bb_lower_touch(self):
-        self.assertTrue(baseline_pullback_zone(38, 96, 100, -0.6, True, 94))
+    def test_baseline_pullback_requires_bb_lower_touch(self):
+        self.assertTrue(
+            baseline_pullback_zone(
+                38, 96, 100, -0.6, True, 94, bb_lower_touched=True
+            )
+        )
+        self.assertFalse(
+            baseline_pullback_zone(
+                38, 96, 100, -0.6, True, 94, bb_lower_touched=False
+            )
+        )
 
-    def test_baseline_pullback_rejects_price_far_above_ma75(self):
-        self.assertFalse(baseline_pullback_zone(38, 106, 110, -0.6, True, 100))
+    def test_baseline_pullback_rejects_price_above_ma25(self):
+        self.assertFalse(
+            baseline_pullback_zone(
+                38, 106, 100, -0.6, True, 94, bb_lower_touched=True
+            )
+        )
 
     def test_monitor_only_notifies_existing_risk_events(self):
         candidate = {"code": "1234", "entry_rule_version": monitor.ENTRY_RULE_VERSION}
@@ -163,3 +176,4 @@ class MonitorAndTechnicalTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
