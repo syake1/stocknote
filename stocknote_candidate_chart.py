@@ -27,7 +27,7 @@ def load_daily_prices(code):
     return frame.rename_axis("Date").reset_index().tail(130)
 
 
-def render_daily_chart(candidate):
+def render_daily_chart(candidate, *, key=None):
     import plotly.graph_objects as go
 
     code = candidate_code(candidate.get("code"))
@@ -67,5 +67,5 @@ def render_daily_chart(candidate):
         hovermode="x unified",
         showlegend=False,
     )
-    st.plotly_chart(chart, width="stretch", config={"displayModeBar": False})
+    st.plotly_chart(chart, width="stretch", key=key, config={"displayModeBar": False})
     st.caption("1本が1営業日です。赤は始値以上で終了、青は始値より下で終了。直近約6か月を表示しています。")

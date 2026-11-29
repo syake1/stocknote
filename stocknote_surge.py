@@ -523,15 +523,19 @@ def save_surge_backtest(summary: pd.DataFrame):
 
 
 def load_surge_backtest() -> pd.DataFrame:
-    if not os.path.exists(SURGE_BACKTEST_PATH):
+    try:
+        return pd.read_csv(SURGE_BACKTEST_PATH, encoding="utf-8-sig")
+    except (FileNotFoundError, pd.errors.EmptyDataError):
         return pd.DataFrame()
-    return pd.read_csv(SURGE_BACKTEST_PATH, encoding="utf-8-sig")
 
 
 def load_surge_candidates():
-    if not os.path.exists(SURGE_PATH):
+    try:
+        frame = pd.read_csv(SURGE_PATH, dtype={"コード": str}, encoding="utf-8-sig")
+    except FileNotFoundError:
         return pd.DataFrame(), None
-    frame = pd.read_csv(SURGE_PATH, dtype={"コード": str}, encoding="utf-8-sig")
+    except pd.errors.EmptyDataError:
+        frame = pd.DataFrame()
     meta = None
     if os.path.exists(SURGE_META_PATH):
         try:
