@@ -63,8 +63,10 @@ jobs:
       - name: Scan and send Discord candidates
         id: scan
         env:
-          # 05:00 JSTの朝会、18:00 JSTの夜会、手動テストで会議を送信する。
-          STOCKNOTE_SEND_MEETING: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * 0-4' || github.event.schedule == '0 9 * * 1-5') && '1' || '0' }}
+          # 05:00 JSTが遅延・失敗した場合は08:15 JSTが未送信分だけを補う。
+          # 18:00 JSTの夜会と手動テストも会議を送信する。
+          STOCKNOTE_SEND_MEETING: ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '0 20 * * 0-4' || github.event.schedule == '15 23 * * 0-4' || github.event.schedule == '0 9 * * 1-5') && '1' || '0' }}
+          STOCKNOTE_FORCE_MEETING: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
           STOCKNOTE_MEETING_LABEL: ${{ github.event.schedule == '0 9 * * 1-5' && '夜の会議（翌日候補）' || '朝の買い候補' }}
         run: python morning_scan.py
 
@@ -81,3 +83,4 @@ jobs:
           else
             echo "No monitoring data changes"
           fi
+
