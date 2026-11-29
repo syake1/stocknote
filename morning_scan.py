@@ -3,10 +3,13 @@
 Reads data/saved_universe.csv, evaluates daily technical conditions, and posts
 ranked buy candidates to Discord when DISCORD_WEBHOOK is configured.
 """
+import json
 import os
 import re
 import sys
 from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
@@ -30,7 +33,11 @@ from stocknote_rotation_history import analyze_rotation_patterns, save_rotation_
 UNIVERSE = os.getenv("STOCKNOTE_UNIVERSE", "data/saved_universe.csv")
 WEBHOOK = os.getenv("DISCORD_WEBHOOK", "").strip()
 SEND_MEETING = os.getenv("STOCKNOTE_SEND_MEETING", "0") == "1"
+FORCE_MEETING = os.getenv("STOCKNOTE_FORCE_MEETING", "0") == "1"
 MEETING_LABEL = os.getenv("STOCKNOTE_MEETING_LABEL", "朝の買い候補").strip() or "朝の買い候補"
+JST = ZoneInfo("Asia/Tokyo")
+MEETING_STATE_PATH = Path(os.getenv("STOCKNOTE_DATA_DIR", "data")) / "discord_meeting_state.json"
+MEETING_PARTS = ("buy", "pullback", "rotation", "short")
 TOP_N = int(os.getenv("STOCKNOTE_TOP_N", "10"))
 MIN_SCORE = float(os.getenv("STOCKNOTE_MIN_BUY_SCORE", "0"))
 ENTRY_RULE_VERSION = 5
@@ -38,6 +45,75 @@ MIN_FUNDAMENTAL_SCORE = float(os.getenv("STOCKNOTE_MIN_FUNDAMENTAL_SCORE", "40")
 FUNDAMENTAL_POOL = int(os.getenv("STOCKNOTE_FUNDAMENTAL_POOL", "20"))
 SHORT_TOP_N = int(os.getenv("STOCKNOTE_SHORT_TOP_N", "5"))
 SHORT_POOL = int(os.getenv("STOCKNOTE_SHORT_POOL", "12"))
+
+
+def _meeting_key(label=MEETING_LABEL, now=None):
+    value = now or datetime.now(JST)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=JST)
+    else:
+        value = value.astimezone(JST)
+    return f"{value.date().isoformat()}|{label}"
+
+
+def _load_meeting_state():
+    try:
+        with MEETING_STATE_PATH.open(encoding="utf-8") as fh:
+            value = json.load(fh)
+        return value if isinstance(value, dict) else {}
+    except (FileNotFoundError, json.JSONDecodeError, OSError):
+        return {}
+
+
+def _save_meeting_state(state):
+    MEETING_STATE_PATH.parent.mkdir(parents=True, exist_ok=True)
+    tmp = MEETING_STATE_PATH.with_suffix(MEETING_STATE_PATH.suffix + ".tmp")
+    with tmp.open("w", encoding="utf-8") as fh:
+        json.dump(state, fh, ensure_ascii=False, indent=2)
+        fh.write("\n")
+    os.replace(tmp, MEETING_STATE_PATH)
+
+
+def pending_meeting_parts(label=MEETING_LABEL, now=None, force=False):
+    """Return report parts not yet delivered for this JST date and label."""
+    if force:
+        return list(MEETING_PARTS)
+    delivered = _load_meeting_state().get(_meeting_key(label, now), {})
+    if not isinstance(delivered, dict):
+        delivered = {}
+    return [part for part in MEETING_PARTS if not delivered.get(part)]
+
+
+def mark_meeting_part_sent(part, label=MEETING_LABEL, now=None):
+    if part not in MEETING_PARTS:
+        raise ValueError(f"Unknown meeting part: {part}")
+    value = now or datetime.now(JST)
+    if value.tzinfo is None:
+        value = value.replace(tzinfo=JST)
+    else:
+        value = value.astimezone(JST)
+    state = _load_meeting_state()
+    key = _meeting_key(label, value)
+    delivered = state.get(key, {})
+    if not isinstance(delivered, dict):
+        delivered = {}
+    delivered[part] = value.isoformat(timespec="seconds")
+    state[key] = delivered
+    cutoff = value.date().toordinal() - 35
+    state = {
+        state_key: sent
+        for state_key, sent in state.items()
+        if _state_key_is_recent(state_key, cutoff)
+    }
+    _save_meeting_state(state)
+
+
+def _state_key_is_recent(key, cutoff):
+    try:
+        date_text = str(key).split("|", 1)[0]
+        return datetime.fromisoformat(date_text).date().toordinal() >= cutoff
+    except ValueError:
+        return False
 
 
 def normalize_code(value):
@@ -269,18 +345,20 @@ def post_discord(rows, total):
     print(text)
     if not WEBHOOK:
         print("DISCORD_WEBHOOK is not configured; skipping Discord post.")
-        return
+        return False
     resp = requests.post(WEBHOOK, json={"content": text[:1950]}, timeout=20)
     resp.raise_for_status()
+    return True
 
 
 def post_discord_text(text):
     print(text)
     if not WEBHOOK:
         print("DISCORD_WEBHOOK is not configured; skipping Discord post.")
-        return
+        return False
     resp = requests.post(WEBHOOK, json={"content": text[:1950]}, timeout=20)
     resp.raise_for_status()
+    return True
 
 
 def build_rotation_discord_message(sector_rows, candidates, now=None):
@@ -462,10 +540,24 @@ def main():
         print(f"WARN rotation ranking: {exc}", file=sys.stderr)
         sector_rows, rotation_patterns = [], []
     if SEND_MEETING:
-        post_discord(candidates, len(items))
-        post_discord_text(build_pullback_watch_message(watch_rows, candidates, len(items)))
-        post_discord_text(build_rotation_discord_message(sector_rows, rotation_patterns))
-        post_discord_text(build_short_discord_message(short_rows, len(items)))
+        pending = pending_meeting_parts(force=FORCE_MEETING)
+        reports = {
+            "buy": lambda: post_discord(candidates, len(items)),
+            "pullback": lambda: post_discord_text(
+                build_pullback_watch_message(watch_rows, candidates, len(items))
+            ),
+            "rotation": lambda: post_discord_text(
+                build_rotation_discord_message(sector_rows, rotation_patterns)
+            ),
+            "short": lambda: post_discord_text(
+                build_short_discord_message(short_rows, len(items))
+            ),
+        }
+        if not pending:
+            print(f"{MEETING_LABEL} was already delivered today; Discord backup skipped.")
+        for part in pending:
+            if reports[part]():
+                mark_meeting_part_sent(part)
     notify(filter_new_notifications(events))
     print(
         f"new scan: {len(candidates)} buy candidates / {len(short_rows)} short watches "
@@ -475,3 +567,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
