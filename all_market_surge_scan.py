@@ -62,10 +62,34 @@ def download_batch(items):
     )
 
 
-def build_discord_message(candidates, summary, threshold, scanned, failed):
+def build_discord_message(candidates, summary, threshold, scanned, failed, *,
+                          early_events=(), signal_date=None):
     now = datetime.now(ZoneInfo("Asia/Tokyo")).strftime("%Y/%m/%d %H:%M")
     lines = [f"🚀 **Stocknote 東証全市場・急騰初動**  {now}"]
     lines.append(f"東証全市場 {scanned}銘柄を検証 / 株価取得失敗 {failed}銘柄")
+    if signal_date:
+        lines.append(f"判定に使った日足: {signal_date}")
+    watches = candidates[candidates["判定"].eq("監視")] if not candidates.empty else candidates
+    is_early = watches.get("先回り監視", pd.Series(False, index=watches.index)).eq(True)
+    lines.append("**先回り監視（高値更新前・買いサインではありません）**")
+    early = watches.loc[is_early].head(5)
+    if early.empty:
+        lines.append("今回は新たに監視条件を満たした銘柄はありません。")
+    for rank, row in enumerate(early.to_dict("records"), 1):
+        lines.append(
+            f"{rank}. **{row['コード']} {row['銘柄名']}** / {row['業種']}"
+            f" / 前日比 {row['前日比%']:+.2f}% / 出来高 {row['出来高倍率']:.1f}倍"
+            f" / 直近5日高値 ¥{row['直近5日高値']:,.1f}"
+        )
+    if early_events:
+        n = len(early_events)
+        day_hits = sum(day for day, _ in early_events)
+        week_hits = sum(week for _, week in early_events)
+        lines.append(
+            f"過去 {n:,}件 / 翌営業日の始値比+5%に高値が到達:"
+            f" 当日 {day_hits / n:.1%}・5営業日以内 {week_hits / n:.1%}"
+            "（利益率ではありません）"
+        )
     if threshold is None:
         lines.append("⚠️ 朝成バックテストは基準未達です。成行買いサインは出さず、初動監視だけを表示します。")
         if not summary.empty:
@@ -88,7 +112,7 @@ def build_discord_message(candidates, summary, threshold, scanned, failed):
     morning = candidates[candidates["判定"].eq("朝成候補")].head(10) if not candidates.empty else pd.DataFrame()
     if morning.empty:
         lines.append("本日の検証済み朝成候補はありません。")
-        watch = candidates[candidates["判定"].eq("監視")].head(5) if not candidates.empty else pd.DataFrame()
+        watch = watches.loc[~is_early].head(5)
         if not watch.empty:
             lines.append("📋 **急騰前の初動監視（買いサインではありません）**")
             for rank, row in enumerate(watch.to_dict("records"), 1):
@@ -128,6 +152,8 @@ def main():
 
     snapshots = []
     backtest_events = []
+    early_events = []
+    scan_time = datetime.now(ZoneInfo("Asia/Tokyo"))
     failed = 0
     total = len(universe)
     for start in range(0, total, BATCH_SIZE):
@@ -143,10 +169,12 @@ def main():
             if history.empty:
                 failed += 1
                 continue
-            snapshot = surge_snapshot(code, row["銘柄名"], row["市場"], row["業種"], history)
+            snapshot = surge_snapshot(code, row["銘柄名"], row["市場"], row["業種"], history, now=scan_time)
             if snapshot:
                 snapshots.append(snapshot)
-            backtest_events.extend(historical_market_order_events(code, history))
+            backtest_events.extend(
+                historical_market_order_events(code, history, now=scan_time, early_events=early_events)
+            )
         print(
             f"scanned {min(start + BATCH_SIZE, total)}/{total}"
             f" / snapshots {len(snapshots)} / backtest events {len(backtest_events)}"
@@ -169,7 +197,11 @@ def main():
     with open(SURGE_META_PATH, "w", encoding="utf-8") as handle:
         json.dump(meta, handle, ensure_ascii=False, indent=2)
 
-    message = build_discord_message(candidates, summary, threshold, total, failed)
+    message = build_discord_message(
+        candidates, summary, threshold, total, failed,
+        early_events=early_events,
+        signal_date=max((row["判定日"] for row in snapshots), default=None),
+    )
     post_discord(message)
     print(summary.to_string(index=False))
     print(

@@ -30,6 +30,79 @@ def history_with_surge(periods=100):
     )
 
 
+def history_before_surge():
+    history = history_with_surge()
+    history["Close"] = 1000.0
+    history.loc[history.index[-6:], "Close"] = [1008, 996, 1001, 999, 998, 1002]
+    history["Open"] = history["Close"].shift(1, fill_value=1000)
+    history["High"] = history[["Open", "Close"]].max(axis=1) + 2
+    history["Low"] = history[["Open", "Close"]].min(axis=1) - 2
+    history["Volume"] = 100_000
+    history.loc[history.index[-1], "Volume"] = 135_000
+    return history
+
+
+def test_pre_surge_detects_fresh_activity_without_promoting_to_market_order():
+    history = history_before_surge()
+    snapshot = surge_snapshot("130A", "成長社", "", "情報", history, now="2026-06-01")
+    assert snapshot["先回り監視"] is True
+    assert snapshot["初動条件"] is False
+    assert snapshot["直近5日高値"] == 1010
+    ranked = rank_surge_candidates([snapshot], verified_threshold=60)
+    assert ranked.iloc[0]["判定"] == "監視"
+
+    beyond_high = history.copy()
+    beyond_high.loc[history.index[-1], "High"] = 1011
+    assert not surge_snapshot("130A", "", "", "", beyond_high, now="2026-06-01")["先回り監視"]
+
+    without_volume = history.copy()
+    without_volume.loc[history.index[-1], "Volume"] = 100_000
+    assert not surge_snapshot("130A", "", "", "", without_volume, now="2026-06-01")["先回り監視"]
+
+    forming = surge_snapshot("130A", "", "", "", history, now=history.index[-1] + pd.Timedelta(hours=14))
+    assert not forming["先回り監視"]
+    assert forming["判定日"] != snapshot["判定日"]
+
+
+def test_pre_surge_not_repeated_and_historical_hits_use_next_open():
+    history = history_before_surge()
+    future_index = pd.bdate_range(history.index[-1] + pd.offsets.BDay(), periods=5)
+    future = pd.DataFrame({
+        "Open": [1005, 1004, 1004, 1004, 1004],
+        "High": [1007, 1008, 1056, 1008, 1008],
+        "Low": [1000] * 5,
+        "Close": [1004] * 5,
+        "Volume": [135_000, 100_000, 100_000, 100_000, 100_000],
+    }, index=future_index)
+    extended = pd.concat([history, future])
+    next_bar = surge_snapshot("130A", "", "", "", extended.iloc[:-4], now="2026-06-01")
+    assert not next_bar["先回り監視"]
+    early_events = []
+    historical_market_order_events("130A", extended.iloc[:-1], now="2026-06-01", early_events=early_events)
+    assert early_events == []
+    historical_market_order_events("130A", extended, now="2026-06-01", early_events=early_events)
+    assert early_events == [(False, True)]
+
+
+def test_prioritizes_pre_surge_watch_but_omits_stale_bars():
+    history = history_before_surge()
+    early = surge_snapshot("130A", "先行社", "", "情報", history, now="2026-06-01")
+    normal = dict(early, コード="1234", 初動条件=True, 基礎点=98, 先回り監視=False)
+    stale = dict(early, コード="9999", 判定日="2026/01/01", 先回り点=100)
+    ranked = rank_surge_candidates([normal, stale, early])
+    assert ranked["コード"].tolist() == ["130A", "1234"]
+
+    message = build_discord_message(
+        ranked, pd.DataFrame(), None, 3, 0,
+        early_events=[(False, True), (False, False)], signal_date=early["判定日"],
+    )
+    assert message.index("先回り監視（高値更新前") < message.index("朝成バックテスト")
+    assert f"判定に使った日足: {early['判定日']}" in message
+    assert "直近5日高値 ¥1,010.0" in message
+    assert "5営業日以内 50.0%" in message
+    assert "成行買いサインは出さず" in message
+
+
 def test_parse_jpx_universe_keeps_domestic_operating_markets():
     source = pd.DataFrame(
         {

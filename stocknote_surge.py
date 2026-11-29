@@ -120,6 +120,41 @@ def _weekly_state(close: pd.Series) -> str:
     return "横ばい"
 
 
+def _pre_surge_setup(close, high, low, volume, rsi):
+    """Find fresh volume expansion before a break of the prior five-bar range."""
+    prior_high = high.shift(1).rolling(5).max()
+    prior_low = low.shift(1).rolling(5).min().where(lambda values: values > 0)
+    range_pct = (prior_high / prior_low - 1.0) * 100
+    distance = (close / prior_high - 1.0) * 100
+    day_return = close.pct_change(fill_method=None) * 100
+    ma5_distance = (close / close.rolling(5).mean() - 1.0) * 100
+    turnover = close * volume
+    prev_volume = volume.shift(1).rolling(20).mean()
+    volume_ratio = volume / prev_volume.where(prev_volume > 0)
+    setup = (
+        close.between(100, 50_000)
+        & (turnover >= 80_000_000)
+        & (turnover.shift(1).rolling(20).mean() >= 50_000_000)
+        & range_pct.between(0, 5)
+        & distance.ge(-3) & distance.lt(0)
+        & (high <= prior_high)
+        & day_return.ge(-0.5) & day_return.lt(2)
+        & ma5_distance.ge(-1) & ma5_distance.lt(1.5)
+        & (close.pct_change(5, fill_method=None) < 0.05)
+        & (close.pct_change(20, fill_method=None) <= 0.30)
+        & (rsi <= 78)
+        & (volume_ratio >= 1.25)
+    )
+    fresh = (setup & ~setup.shift(1, fill_value=False).astype(bool)
+             & (np.arange(len(close)) >= 69))
+    score = (
+        (volume_ratio - 1.25).clip(0, 1.75) / 1.75 * 40
+        + (1 + distance / 3).clip(0, 1) * 35
+        + (1 - range_pct / 5).clip(0, 1) * 25
+    )
+    return fresh, score, prior_high
+
+
 def surge_snapshot(code, name, market, sector, history, now=None):
     """Calculate completed-daily-bar features used by the all-market scan."""
     data = completed_daily_history(history, now=now)
@@ -159,7 +194,8 @@ def surge_snapshot(code, name, market, sector, history, now=None):
     ma5_cross = bool(price > ma5.iloc[-1] and close.iloc[-2] <= ma5.iloc[-2])
     above_ma5 = bool(price > ma5.iloc[-1])
     ma20_rising = bool(ma20.iloc[-1] > ma20.iloc[-6])
-    rsi = float(_rsi14(close).iloc[-1])
+    rsi_series = _rsi14(close)
+    rsi = float(rsi_series.iloc[-1])
     daily_range = float(high.iloc[-1] - low.iloc[-1])
     close_position = float((price - low.iloc[-1]) / daily_range) if daily_range > 0 else 0.5
     weekly = _weekly_state(close)
@@ -214,6 +250,12 @@ def surge_snapshot(code, name, market, sector, history, now=None):
     if weekly == "上向き":
         reasons.append("週足上向き")
 
+    early, early_score, prior_high = _pre_surge_setup(
+        close, aligned["high"], aligned["low"], volume, rsi_series,
+    )
+    pre_surge = bool(early.iloc[-1] and {"High", "Low"}.issubset(data.columns))
+    if pre_surge:
+        reasons.insert(0, f"先回り監視・直近5日高値 ¥{prior_high.iloc[-1]:,.1f}")
     return {
         "コード": normalize_code(code),
         "銘柄名": str(name or code),
@@ -239,11 +281,14 @@ def surge_snapshot(code, name, market, sector, history, now=None):
         "急騰初動点": float(np.clip(base_score, 0.0, 100.0)),
         "過熱": overheated,
         "初動条件": bool(liquid and price_ok and move_ok and momentum_ok and not overheated),
+        "先回り監視": pre_surge,
+        "先回り点": float(early_score.iloc[-1]) if pre_surge else 0.0,
+        "直近5日高値": float(prior_high.iloc[-1]) if pre_surge else None,
         "理由": " / ".join(reasons) if reasons else "条件待ち",
     }
 
 
-def historical_market_order_events(code, history, now=None):
+def historical_market_order_events(code, history, now=None, *, early_events=None):
     """Backtest prior-close signals using the following session's opening price."""
     data = completed_daily_history(history, now=now)
     required = {"Open", "High", "Low", "Close", "Volume"}
@@ -253,7 +298,7 @@ def historical_market_order_events(code, history, now=None):
         {column: pd.to_numeric(data[column], errors="coerce") for column in required},
         index=data.index,
     ).dropna()
-    if len(numeric) < 80:
+    if len(numeric) < 75:
         return []
 
     close = numeric["Close"]
@@ -328,6 +373,15 @@ def historical_market_order_events(code, history, now=None):
     future_high_5 = pd.concat([high.shift(-offset) for offset in range(1, 6)], axis=1).max(axis=1)
     future_low_5 = pd.concat([low.shift(-offset) for offset in range(1, 6)], axis=1).min(axis=1)
     entry_date = pd.Series(numeric.index, index=numeric.index).shift(-1)
+
+    if early_events is not None:
+        fresh, _, _ = _pre_surge_setup(close, high, low, volume, rsi)
+        eligible = fresh & next_open.gt(0) & np.isfinite(next_open) & future_close_5.notna()
+        hit_1d = high.shift(-1).ge(next_open * 1.05)
+        hit_5d = future_high_5.ge(next_open * 1.05)
+        early_events.extend(zip(hit_1d[eligible], hit_5d[eligible]))
+    if len(numeric) < 80:
+        return []
 
     events = []
     last_position = -10
@@ -404,6 +458,8 @@ def rank_surge_candidates(rows, limit: int = 100, verified_threshold=None) -> pd
     frame = pd.DataFrame([row for row in rows if row])
     if frame.empty:
         return frame
+    if "判定日" in frame:
+        frame = frame.loc[frame["判定日"].eq(frame["判定日"].max())].copy()
     breadth = frame.groupby("業種", dropna=False).agg(
         業種中央値=("前日比%", "median"),
         業種上昇率=("前日比%", lambda values: float((values > 0).mean() * 100.0)),
@@ -419,19 +475,30 @@ def rank_surge_candidates(rows, limit: int = 100, verified_threshold=None) -> pd
     morning_condition = pd.Series(False, index=frame.index)
     if verified_threshold is not None:
         morning_condition = frame["初動条件"] & (frame["基礎点"] >= float(verified_threshold))
+    early = frame.get("先回り監視", pd.Series(False, index=frame.index)).eq(True)
+    early = early & ~frame["過熱"]
     frame["判定"] = np.select(
-        [morning_condition, frame["初動条件"] & (frame["基礎点"] >= 55.0)],
+        [morning_condition, early | (frame["初動条件"] & (frame["基礎点"] >= 55.0))],
         ["朝成候補", "監視"],
         default="見送り",
     )
     frame["翌朝の扱い"] = np.where(
         frame["判定"].eq("朝成候補"),
         "SBI気配が前日終値比+3%未満なら成行候補",
-        np.where(frame["判定"].eq("監視"), "寄付き後の5日線維持を確認", "成行見送り"),
+        np.select(
+            [early, frame["判定"].eq("監視")],
+            ["高値更新前の先回り監視。買いサインなし", "寄付き後の5日線維持を確認"],
+            default="成行見送り",
+        ),
     )
+    is_early_watch = early & ~morning_condition
+    if is_early_watch.any():
+        frame.loc[is_early_watch, "急騰初動点"] = frame.loc[is_early_watch, "先回り点"]
+    frame["_priority"] = np.select([morning_condition, is_early_watch], [2, 1], default=0)
     ranked = frame[frame["判定"].ne("見送り")].sort_values(
-        ["急騰初動点", "出来高倍率", "売買代金億円"], ascending=[False, False, False]
-    )
+        ["_priority", "急騰初動点", "出来高倍率", "売買代金億円"],
+        ascending=False,
+    ).drop(columns="_priority")
     return ranked.head(limit).reset_index(drop=True)
 
 
