@@ -5,6 +5,46 @@ import streamlit as st
 from stocknote_candidate_view import candidate_code
 
 
+DAILY_BOLLINGER_WINDOW = 25
+
+
+def daily_bollinger(close):
+    window = close.rolling(DAILY_BOLLINGER_WINDOW)
+    center = window.mean()
+    spread = 2 * window.std()
+    return center, center + spread, center - spread
+
+
+def add_daily_bollinger(chart, dates, center, upper, lower):
+    import plotly.graph_objects as go
+
+    for values, label, color, dash in (
+        (center, "BB中心（25日線）", "#facc15", "dot"),
+        (upper, "BB上限（＋2σ）", "#38bdf8", "solid"),
+        (lower, "BB下限（−2σ）", "#f472b6", "solid"),
+    ):
+        chart.add_trace(go.Scatter(
+            x=dates, y=values, mode="lines", name=label,
+            line=dict(color=color, width=2, dash=dash),
+        ))
+
+
+def format_daily_chart(chart):
+    chart.update_layout(
+        height=660,
+        hovermode="x unified",
+        xaxis=dict(
+            type="date", rangeslider_visible=False, nticks=7,
+            tickformat="%-m月", hoverformat="%Y年%-m月%-d日",
+        ),
+        yaxis=dict(title="株価（円）", tickformat=",.0f", automargin=True),
+        legend=dict(orientation="h", y=1.02, yanchor="bottom"),
+        margin=dict(l=14, r=18, t=68, b=40),
+        showlegend=True,
+    )
+    return chart
+
+
 @st.cache_data(ttl=900, max_entries=100, show_spinner=False)
 def load_daily_prices(code):
     import yfinance as yf
@@ -24,6 +64,7 @@ def load_daily_prices(code):
         return pd.DataFrame()
     frame = frame[columns].apply(pd.to_numeric, errors="coerce").dropna()
     frame.index = pd.to_datetime(frame.index).tz_localize(None)
+    frame["BB中心"], frame["BB上限"], frame["BB下限"] = daily_bollinger(frame["Close"])
     return frame.rename_axis("Date").reset_index().tail(130)
 
 
@@ -56,16 +97,7 @@ def render_daily_chart(candidate, *, key=None):
             )
         ]
     )
-    chart.update_layout(
-        height=380,
-        margin=dict(l=10, r=10, t=20, b=10),
-        paper_bgcolor="rgba(0,0,0,0)",
-        plot_bgcolor="rgba(0,0,0,0)",
-        xaxis_rangeslider_visible=False,
-        xaxis_title="日付",
-        yaxis_title="株価（円）",
-        hovermode="x unified",
-        showlegend=False,
-    )
+    add_daily_bollinger(chart, frame["Date"], frame["BB中心"], frame["BB上限"], frame["BB下限"])
+    format_daily_chart(chart)
     st.plotly_chart(chart, width="stretch", key=key, config={"displayModeBar": False})
     st.caption("1本が1営業日です。赤は始値以上で終了、青は始値より下で終了。直近約6か月を表示しています。")
