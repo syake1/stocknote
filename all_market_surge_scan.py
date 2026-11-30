@@ -90,8 +90,29 @@ def build_discord_message(candidates, summary, threshold, scanned, failed, *,
             f" 当日 {day_hits / n:.1%}・5営業日以内 {week_hits / n:.1%}"
             "（利益率ではありません）"
         )
+    morning = candidates[candidates["判定"].eq("朝成候補")].head(10) if not candidates.empty else pd.DataFrame()
+    if morning.empty:
+        watch = watches.loc[~is_early].head(5)
+        if not watch.empty:
+            lines.append("📋 **寄り付き後の買い検討候補（急騰前の初動監視）**")
+            for rank, row in enumerate(watch.to_dict("records"), 1):
+                lines.append(
+                    f"{rank}. **{row['コード']} {row['銘柄名']}**  {row['急騰初動点']:.1f}点"
+                    f" / {row['業種']} / 前日比 {row['前日比%']:+.2f}%"
+                    f" / 5日線乖離 {row['5日線乖離%']:+.2f}%"
+                    f" / 出来高 {row['出来高倍率']:.1f}倍"
+                )
+            lines.append("寄り付き後に5日線を維持できるか確認する銘柄です。")
+    else:
+        lines.append("SBIの寄付き気配が前日終値比+3%以上なら成行見送りです。")
+        for rank, row in enumerate(morning.to_dict("records"), 1):
+            lines.append(
+                f"{rank}. **{row['コード']} {row['銘柄名']}**  {row['急騰初動点']:.1f}点"
+                f" / {row['業種']} / 前日比 {row['前日比%']:+.2f}%"
+                f" / 出来高 {row['出来高倍率']:.1f}倍 / {row['理由']}"
+            )
     if threshold is None:
-        lines.append("⚠️ 朝成バックテストは基準未達です。成行買いサインは出さず、初動監視だけを表示します。")
+        lines.append("朝成バックテスト：基準未達")
         if not summary.empty:
             best = summary.sort_values(
                 ["5日平均損益%", "5日勝率%"], ascending=False
@@ -109,28 +130,6 @@ def build_discord_message(candidates, summary, threshold, scanned, failed, *,
             f" / 平均 {selected['5日平均損益%']:+.2f}%"
             f" / 5日以内+5% {selected['5日以内+5%到達率']:.1f}%"
         )
-    morning = candidates[candidates["判定"].eq("朝成候補")].head(10) if not candidates.empty else pd.DataFrame()
-    if morning.empty:
-        lines.append("本日の検証済み朝成候補はありません。")
-        watch = watches.loc[~is_early].head(5)
-        if not watch.empty:
-            lines.append("📋 **急騰前の初動監視（買いサインではありません）**")
-            for rank, row in enumerate(watch.to_dict("records"), 1):
-                lines.append(
-                    f"{rank}. **{row['コード']} {row['銘柄名']}**  {row['急騰初動点']:.1f}点"
-                    f" / {row['業種']} / 前日比 {row['前日比%']:+.2f}%"
-                    f" / 5日線乖離 {row['5日線乖離%']:+.2f}%"
-                    f" / 出来高 {row['出来高倍率']:.1f}倍"
-                )
-            lines.append("当日+4%以上・5日線乖離+3%以上は除外済み。翌朝は寄付き直後に飛びつかず、5日線維持を確認します。")
-    else:
-        lines.append("SBIの寄付き気配が前日終値比+3%以上なら成行見送りです。")
-        for rank, row in enumerate(morning.to_dict("records"), 1):
-            lines.append(
-                f"{rank}. **{row['コード']} {row['銘柄名']}**  {row['急騰初動点']:.1f}点"
-                f" / {row['業種']} / 前日比 {row['前日比%']:+.2f}%"
-                f" / 出来高 {row['出来高倍率']:.1f}倍 / {row['理由']}"
-            )
     return "\n".join(lines)[:1950]
 
 
