@@ -104,8 +104,6 @@ def render_saved_surge_candidates():
     if eligible and not morning.empty:
         _show_stocks(morning, "surge_buy_stocks")
         _show_opening_check(morning)
-    elif fresh and not passed:
-        st.info("バックテスト基準未達のため、買い候補はありません。")
     elif eligible:
         st.info("今回のスキャンでは買い条件に該当する銘柄はありません。")
     if not eligible and not morning.empty:
@@ -115,6 +113,12 @@ def render_saved_surge_candidates():
     flags = watch.get("先回り監視", pd.Series(False, index=watch.index))
     is_early = flags.astype(str).str.lower().eq("true")
     early = watch.loc[is_early]
+    regular = watch.loc[~is_early]
+    if not regular.empty:
+        label = "寄り付き後の買い検討候補" if fresh else "前回の寄り付き後の買い検討候補（参考）"
+        st.subheader(f"{label}（{len(regular)}銘柄）", anchor=False)
+        st.caption("寄り付き後に5日線を維持できるか確認する銘柄です。")
+        _show_stocks(regular, "surge_watch_stocks")
     st.subheader(f"先回り監視（{len(early)}銘柄）", anchor=False)
     st.caption("買いサインではありません。")
     if early.empty:
@@ -125,12 +129,11 @@ def render_saved_surge_candidates():
     else:
         _show_stocks(early, "surge_early_stocks")
 
-    regular = watch.loc[~is_early]
-    if not regular.empty:
-        with st.expander(f"その他の急騰初動監視（{len(regular)}銘柄）", expanded=early.empty):
-            _show_stocks(regular, "surge_watch_stocks")
 
     summary = load_surge_backtest()
-    if not summary.empty:
+    if not summary.empty or fresh:
         with st.expander("朝成りバックテスト"):
-            st.dataframe(summary, hide_index=True, width="stretch")
+            if fresh and not passed:
+                st.caption("今回の成行検証は基準未達です。")
+            if not summary.empty:
+                st.dataframe(summary, hide_index=True, width="stretch")
