@@ -722,9 +722,14 @@ def detail_history(code, timeframe="日足"):
     h["MA短期"] = c.rolling(short).mean()
     h["MA中期"] = c.rolling(middle).mean()
     h["MA長期"] = c.rolling(long).mean()
-    std = c.rolling(middle).std()
-    h["BB上限"] = h["MA中期"] + 2 * std
-    h["BB下限"] = h["MA中期"] - 2 * std
+    if timeframe == "日足":
+        from stocknote_candidate_chart import daily_bollinger
+
+        h["BB中心"], h["BB上限"], h["BB下限"] = daily_bollinger(c)
+    else:
+        std = c.rolling(middle).std()
+        h["BB上限"] = h["MA中期"] + 2 * std
+        h["BB下限"] = h["MA中期"] - 2 * std
     h["RSI14"] = rsi14(c)
     if timeframe == "日足":
         h["MA5"] = c.rolling(5).mean()
@@ -810,6 +815,13 @@ def price_chart(h, timeframe):
         decreasing_line_color="#3b82f6", decreasing_fillcolor="#3b82f6"))
     if timeframe == "日足" and "MA5" in h:
         fig.add_trace(go.Scatter(x=h.index, y=h["MA5"], mode="lines", name="MA5", line=dict(width=2)))
+    if timeframe == "日足":
+        from stocknote_candidate_chart import add_daily_bollinger, format_daily_chart
+
+        for col, window in (("MA中期", windows[1]), ("MA長期", windows[2])):
+            fig.add_trace(go.Scatter(x=h.index, y=h[col], mode="lines", name=f"MA{window}"))
+        add_daily_bollinger(fig, h.index, h["BB中心"], h["BB上限"], h["BB下限"])
+        return format_daily_chart(fig)
     for col, label in [("MA短期", f"MA{windows[0]}"), ("MA中期", f"MA{windows[1]}"), ("MA長期", f"MA{windows[2]}"),
                        ("BB上限", "+2σ"), ("BB下限", "-2σ")]:
         fig.add_trace(go.Scatter(x=h.index, y=h[col], mode="lines", name=label))
