@@ -31,6 +31,9 @@ def save_rotation_snapshot(candidates, asof=None, path=DEFAULT_PATH, keep_days=3
             "day5": float(item["5日%"]),
             "day20": float(item["20日%"]),
             "score": float(item["循環点"]),
+            "rotation_buy": bool(item.get("循環押し目買い")),
+            "signal_reason": item.get("循環買い理由", ""),
+            "validation": item.get("検証状態", "従来ルール"),
         })
     history = [item for item in load_rotation_history(path) if item.get("date") != snapshot_date]
     history.append({"date": snapshot_date, "candidates": rows})
@@ -113,6 +116,9 @@ def analyze_rotation_patterns(candidates, history, market_score=50.0, asof=None)
             handling = "上昇後・追わない"
         else:
             handling = "継続監視"
+        if current.get("循環押し目買い"):
+            # Preserve the independent rebound entry through the history layer.
+            handling = current["扱い"]
         results.append({
             **current,
             "本日順位": rank,
@@ -127,6 +133,7 @@ def analyze_rotation_patterns(candidates, history, market_score=50.0, asof=None)
             "翌朝の扱い": handling,
         })
     results.sort(key=lambda row: (
+        0 if row.get("循環押し目買い") else 1,
         0 if row["初動加速"] else 1,
         1 if row["過熱判定"] == "過熱" else 0,
         0 if row.get("業種判定") == "循環初動" else 1,
