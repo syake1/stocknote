@@ -1,11 +1,7 @@
-name: Stocknote 東証全市場・朝成候補
+name: Stocknote 急騰初動 停止中
 
 on:
   workflow_dispatch:
-  schedule:
-    # 引け後の平日18:27 JSTに候補を更新し、翌朝03:17 JSTに再確認する。
-    - cron: '27 9 * * 1-5'
-    - cron: '17 18 * * 0-4'
 
 permissions:
   contents: write
@@ -16,12 +12,14 @@ concurrency:
 
 jobs:
   all-market-surge-scan:
+    # 急騰初動は運用を停止。手動起動でもスキャンや通知を行わない。
+    if: ${{ false }}
     runs-on: ubuntu-latest
     timeout-minutes: 75
     env:
       TZ: Asia/Tokyo
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-      SURGE_SEND_DISCORD: '1'
+      SURGE_SEND_DISCORD: '0'
       SURGE_BATCH_SIZE: '80'
       SURGE_RESULT_LIMIT: '100'
     steps:
