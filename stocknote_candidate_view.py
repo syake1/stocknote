@@ -56,7 +56,10 @@ def candidate_day(candidate, today=None):
 
 
 def candidate_status(candidate):
-    return "買いサイン" if candidate.get("ma5_cross_up") else "5日線上抜け待ち"
+    if "bb_buy_signal" in candidate:
+        return "買い" if candidate.get("buy_eligible") and candidate["bb_buy_signal"] else "監視"
+    # Legacy rows have no BB decision; do not promote them from MA5 alone.
+    return "監視"
 
 
 def visible_candidates(candidates):

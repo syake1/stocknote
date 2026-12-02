@@ -56,11 +56,11 @@ def test_candidate_day_starts_at_one_and_uses_current_day_not_stale_elapsed():
     assert candidate_day({}, today=date(2026, 10, 19)) is None
 
 
-def test_candidate_status_only_calls_latest_ma5_cross_a_buy_signal():
+def test_legacy_rows_without_bb_decision_are_not_promoted_by_ma5():
     waiting = {"status": "買い候補", "elapsed_days": 2, "ma5_cross_up": False}
     buying = {"status": "監視中", "elapsed_days": 2, "ma5_cross_up": True}
-    assert candidate_status(waiting) == "5日線上抜け待ち"
-    assert candidate_status(buying) == "買いサイン"
+    assert candidate_status(waiting) == "監視"
+    assert candidate_status(buying) == "監視"
 
 
 def test_visible_candidates_keeps_legacy_rule_rows():

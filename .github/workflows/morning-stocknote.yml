@@ -31,7 +31,7 @@ jobs:
     env:
       TZ: Asia/Tokyo
       DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-      STOCKNOTE_TOP_N: '10'
+      STOCKNOTE_TOP_N: '5'
     steps:
       - name: Checkout
         uses: actions/checkout@v4

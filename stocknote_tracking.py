@@ -89,6 +89,8 @@ def classify(metrics):
     """Translate current real indicators into a stable monitoring state."""
     if metrics.get("buy_eligible") is False:
         return "条件悪化" if metrics.get("cloud_position") == "雲の下" else "監視継続"
+    if "bb_buy_signal" in metrics:
+        return "買い" if metrics["bb_buy_signal"] else "監視継続"
     if metrics.get("ma5_cross_up"):
         return "買いサイン"
     score = _as_float(metrics.get("score") or metrics.get("買いスコア"))
@@ -128,7 +130,7 @@ def _snapshot(candidate):
         "multi_timeframe_wick_risk", "daily_bb_overextended",
         "technical_score", "fundamental_score", "fundamental_comment",
         "fundamental_available", "ma75_touched", "bb_lower_touched", "ma75_distance_pct",
-        "entry_rule_version", "pullback_zone", "rebound_confirmed",
+        "entry_rule_version", "pullback_zone", "rebound_confirmed", "bb_buy_signal",
         "ma5_cross_up", "ma5_distance_pct", "ma5_bar_time",
         "psar_bull", "psar_buy_turn", "psar_bar_time",
     )
@@ -194,7 +196,7 @@ def _metrics(row):
                 "quarterly_large_upper_wick", "monthly_large_upper_wick",
                 "multi_timeframe_wick_risk", "daily_bb_overextended",
                 "fundamental_comment", "ma75_touched", "bb_lower_touched", "pullback_zone",
-                "rebound_confirmed", "ma5_cross_up", "ma5_bar_time",
+                "rebound_confirmed", "bb_buy_signal", "ma5_cross_up", "ma5_bar_time",
                 "psar_bull", "psar_buy_turn", "psar_bar_time"):
         if key in row:
             out[key] = row[key]

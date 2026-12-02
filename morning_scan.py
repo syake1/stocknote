@@ -38,7 +38,7 @@ MEETING_LABEL = os.getenv("STOCKNOTE_MEETING_LABEL", "朝の買い候補").strip
 JST = ZoneInfo("Asia/Tokyo")
 MEETING_STATE_PATH = Path(os.getenv("STOCKNOTE_DATA_DIR", "data")) / "discord_meeting_state.json"
 MEETING_PARTS = ("buy", "pullback", "rotation", "short")
-TOP_N = int(os.getenv("STOCKNOTE_TOP_N", "10"))
+TOP_N = int(os.getenv("STOCKNOTE_TOP_N", "5"))
 MIN_SCORE = float(os.getenv("STOCKNOTE_MIN_BUY_SCORE", "0"))
 ENTRY_RULE_VERSION = 5
 MIN_FUNDAMENTAL_SCORE = float(os.getenv("STOCKNOTE_MIN_FUNDAMENTAL_SCORE", "40"))
@@ -286,6 +286,7 @@ def score_one(code, name, hist=None, *, watch_rows=None):
             "pullback_zone":pullback_zone,"rebound_confirmed":rebound_confirmed,
             "bb_position":bb_position,"ma75_touched":ma75_touched,
             "entry_rule_version": ENTRY_RULE_VERSION,
+            "bb_buy_signal": True,
             "bb_lower_touched":bb_lower_touched,
             "ma75_distance_pct":ma75_distance_pct,
             "ma75_slope":"flat_or_up","ma200_slope":"flat_or_up", **trend}
@@ -294,29 +295,14 @@ def score_one(code, name, hist=None, *, watch_rows=None):
 def build_discord_message(rows, total, meeting_label=MEETING_LABEL, now=None):
     """Build a distinct morning/night message, including zero-result reports."""
     now = now or datetime.now().strftime("%Y/%m/%d %H:%M")
-    heading = f"📊 **Stocknote {meeting_label}**  {now}"
+    session = "夜" if "夜" in meeting_label else "朝"
+    heading = f"📊 **Stocknote 買い（{session}）**  {now}"
     if rows:
-        lines = [heading, f"母集団 {total}銘柄 / 上位 {len(rows)}銘柄"]
+        lines = [heading, f"買い：{len(rows)}銘柄"]
         for i, r in enumerate(rows, 1):
-            if r["reversal"]:
-                candle = " / 包み陽線"
-            elif r.get("lower_wick_reversal"):
-                candle = " / 下ヒゲ陽線"
-            else:
-                candle = " / 終値・RSI反転"
-            ichi = " / 転換線↑基準線" if r.get("tenkan_above_kijun") else " / 転換線≤基準線"
-            lines.append(
-                f"{i}. **{r['code']} {r['name']}**  総合 {r['score']:.1f}"
-                f" / 逆張り {r.get('technical_score', r['score']):.1f}"
-                f" / ファンダ {r.get('fundamental_score', 50):.1f}"
-                f" / RSI {r['rsi']:.1f} / BB {r['bb_position']:.2f}σ"
-                f" / 75日線乖離 {r.get('ma75_distance_pct', 0):+.1f}%"
-                f" / ¥{r['price']:,.0f} / {r.get('cloud_position','—')}{ichi}"
-                f" / 出来高 {r['vr']:.2f}倍{candle}"
-                f" / {r.get('fundamental_comment', 'ファンダ未取得')}"
-            )
+            lines.append(f"{i}. **買い {r['code']} {r['name']}** / 判定時株価 ¥{r['price']:,.0f}")
     else:
-        lines = [heading, f"母集団 {total}銘柄を確認しましたが、分析可能な買い候補はありませんでした。"]
+        lines = [heading, "買いなし（条件に合う銘柄はありません）"]
     return "\n".join(lines)
 
 
