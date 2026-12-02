@@ -49,7 +49,8 @@ def ma5_buy_events(rows):
     for row in rows:
         if row.get("entry_rule_version") != ENTRY_RULE_VERSION:
             continue
-        if not row.get("buy_eligible") or not row.get("ma5_cross_up"):
+        signal = row.get("bb_buy_signal") if "bb_buy_signal" in row else row.get("ma5_cross_up")
+        if not row.get("buy_eligible") or not signal:
             continue
         code = str(row.get("code", "")).strip()
         bar_time = str(row.get("ma5_bar_time", "")).strip()
@@ -85,11 +86,11 @@ def notify_ma5(events):
     if not events:
         print("No new MA5 upward crosses.")
         return
-    lines = ["✅ **Stocknote 5日線上抜け初動サイン**"]
+    lines = ["✅ **Stocknote 買い**"]
     for event in events:
         price = event.get("price")
         price_text = f" / ¥{price:,.0f}" if isinstance(price, (int, float)) else ""
-        lines.append(f"• **{event['code']} {event['name']}**: 逆張り候補で終値が5日線を上抜け{price_text}")
+        lines.append(f"• **買い {event['code']} {event['name']}**{price_text}")
     text = "\n".join(lines)[:1950]
     print(text)
     if WEBHOOK:

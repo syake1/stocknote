@@ -282,6 +282,15 @@ def calculate(code, name, hist):
         px > float(close.iloc[-2])
         and rv > float(rsi_series.iloc[-2])
     )
+    if "Open" in frame:
+        opening = pd.to_numeric(frame.loc[close.index, "Open"], errors="coerce")
+        if opening.tail(2).notna().all():
+            body = abs(px - float(opening.iloc[-1]))
+            wick = min(px, float(opening.iloc[-1])) - float(low.iloc[-1])
+            rebound_confirmed = bool(rebound_confirmed or (
+                close.iloc[-2] < opening.iloc[-2] and px > opening.iloc[-1]
+                and px >= opening.iloc[-2] and opening.iloc[-1] <= close.iloc[-2]
+            ) or (px >= opening.iloc[-1] and wick >= max(body, px * 0.005)))
     ma5_cross_up = bool(
         float(close.iloc[-2]) <= float(ma5.iloc[-2])
         and px > float(ma5.iloc[-1])
@@ -295,16 +304,24 @@ def calculate(code, name, hist):
     bb_lower_touched = bool(
         not recent_bb.empty and (recent_bb["low"] <= recent_bb["lower"]).any()
     )
+    trend = daily_trend_context(frame)
+    pullback_zone = baseline_pullback_zone(
+        rv, px, m25, bb_pos, False, m75, bb_lower_touched=bb_lower_touched,
+    )
+    bb_buy_signal = bool(trend and trend["buy_eligible"] and pullback_zone and rebound_confirmed)
     score = float(np.clip((55-rv)/30*35, 0, 35))
     score += 25.0 if px <= blo*1.02 else float(np.clip((m25-px)/max(m25-blo,1e-9)*20,0,20))
     score += 12.0 if m25 >= m75 else 4.0
     score += 8.0 if float(macd.iloc[-1]) >= float(signal.iloc[-1]) else 2.0
     score += float(np.clip(((vr or 1)-0.8)*6, 0, 8))
     return {
+        **(trend or {"buy_eligible": False}),
         "code": str(code), "name": name or str(code), "price": px,
         "rsi": rv, "bb_position": bb_pos,
         "bb_lower_touched": bb_lower_touched,
         "rebound_confirmed": rebound_confirmed,
+        "pullback_zone": pullback_zone,
+        "bb_buy_signal": bb_buy_signal,
         "candidate_stage": "買い確認" if rebound_confirmed or ma5_cross_up else "先行買い候補",
         "ma5": float(ma5.iloc[-1]),
         "ma5_cross_up": ma5_cross_up,
@@ -341,15 +358,7 @@ def download_and_calculate(code, name=None, intraday=False):
     if quarterly:
         result.update(quarterly)
         result["daily_bb_overextended"] = bool((result.get("bb_position") or 0) >= 2.3)
-        result["buy_eligible"] = bool(
-            result.get("buy_eligible") and quarterly["quarterly_qualified"]
-            and not result["daily_bb_overextended"]
-        )
-        if not result["buy_eligible"]:
-            result["score"] = min(result["score"], 44.0)
     else:
         result["quarterly_reason"] = "四半期足の履歴不足"
         result["quarterly_qualified"] = False
-        result["buy_eligible"] = False
-        result["score"] = min(result["score"], 44.0)
     return result

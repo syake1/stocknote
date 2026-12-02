@@ -421,6 +421,7 @@ def technical_scores(
         bb_position,
         ma75_touched,
         m75,
+        bb_lower_touched=bb_lower_touched,
     )
     rebound_confirmed = bool(
         reversal or lower_wick_reversal or (px > prev_px and rv > prev_rsi)
@@ -437,10 +438,10 @@ def technical_scores(
     quarterly_ok = bool(quarterly and quarterly["quarterly_qualified"])
     daily_bb_overextended = bool(px > bup * 1.03)
     buy_eligible = bool(
-        trend and trend["buy_eligible"] and quarterly_ok
+        trend and trend["buy_eligible"]
         and not daily_bb_overextended and pullback_zone and rebound_confirmed
     )
-    buy_signal = bool(buy_eligible and ma5_cross_up)
+    buy_signal = buy_eligible
     if not buy_eligible:
         buy_score = min(buy_score, 44.0)
 
@@ -1237,6 +1238,7 @@ if st.session_state.scan_results is not None:
                 new_candidates.append({
                     "code": r["コード"], "name": r["銘柄名"], "price": r["現在値"],
                     "entry_rule_version": ENTRY_RULE_VERSION,
+                    "bb_buy_signal": r["買いサイン"],
                     "pullback_zone": r["押し目条件"], "rebound_confirmed": r["反転確認"],
                     "bb_position": r["BB位置σ"],
                     "bb_lower_touched": r["BB下限到達"],
