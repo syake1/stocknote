@@ -264,4 +264,7 @@ def test_discord_message_shows_watchlist_when_backtest_is_unverified():
     assert "4091 日本酸素ＨＤ" in message
     assert "9201 日本航空" in message
     assert "買いサインではありません" in message
-    assert "当日+4%以上・5日線乖離+3%以上は除外済み" in message
+    assert "買い：0銘柄（急騰初動ルール）" in message
+    assert "監視銘柄" in message
+    assert "買い検討候補" not in message
+    assert "上昇確率や買い推奨を示すものではありません" in message
