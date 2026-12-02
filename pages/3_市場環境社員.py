@@ -28,7 +28,7 @@ MARKETS = {
     "米10年金利": "^TNX",
     "米30年金利": "^TYX",
 }
-ROTATION_RULE_VERSION = 2
+ROTATION_RULE_VERSION = 3
 
 
 def _flat_history(symbol):
@@ -329,8 +329,8 @@ if sector_rows:
             names = "、".join(row["業種・テーマ"] for row in rotation_overheated)
             st.warning(f"上昇後のため追わない：{names}")
 
-        st.markdown("#### 業種内の参考銘柄")
-        st.warning("この順位は資金循環を見るための参考です。買い候補には登録せず、10月9日基準の押し目判定を優先します。")
+        st.markdown("#### 業種内の循環押し目買いと監視銘柄")
+        st.caption("循環押し目買いはBB下側からの反発初日・2日目を独立判定します。既存の逆張り条件とは別の未検証ルールです。ニュース材料は未連携です。")
         if rotation_stocks:
             ranked_df = pd.DataFrame(rotation_stocks)
             if "業種判定" not in ranked_df.columns:
@@ -352,7 +352,7 @@ if sector_rows:
                 ranked_df["1日加速pt"] = float("nan")
             ranked_df.insert(0, "順位", range(1, len(ranked_df) + 1))
             st.dataframe(
-                ranked_df[["順位", "初動段階", "業種・テーマ", "業種判定", "コード", "銘柄名", "扱い", "過熱判定", "5日線上抜け", "5日線乖離%", "1日加速pt", "循環点", "現在値", "1日%", "5日%", "20日%"]],
+                ranked_df[["順位", "初動段階", "業種・テーマ", "業種判定", "コード", "銘柄名", "扱い", "循環買い理由", "検証状態", "過熱判定", "5日線上抜け", "5日線乖離%", "1日加速pt", "循環点", "現在値", "1日%", "5日%", "20日%"]],
                 hide_index=True,
                 width="stretch",
                 column_config={
@@ -367,6 +367,13 @@ if sector_rows:
             )
         else:
             st.info("循環初動・循環買い業種の中に、個別銘柄の条件がそろった候補はありません。")
+        with st.expander("業種内の反発判定理由"):
+            st.dataframe([
+                {"業種": sector["業種・テーマ"], "コード": stock["コード"],
+                 "銘柄名": stock["銘柄名"], "反発判定": stock.get("循環買い理由", "データ不足"),
+                 "BB位置σ": stock.get("BB位置σ"), "反発日数": stock.get("反発日数", 0)}
+                for sector in rotation_active for stock in sector.get("銘柄候補", [])
+            ], hide_index=True)
 
     else:
         st.info("本日は、循環の参考条件を満たす業種はありません。")
