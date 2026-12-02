@@ -69,6 +69,9 @@ def build_discord_message(candidates, summary, threshold, scanned, failed, *,
     lines.append(f"東証全市場 {scanned}銘柄を検証 / 株価取得失敗 {failed}銘柄")
     if signal_date:
         lines.append(f"判定に使った日足: {signal_date}")
+    if threshold is None:
+        lines.append("**買い：0銘柄（急騰初動ルール）**")
+        lines.append("検証基準未達のため、成行買いサインは出さず、監視のみを表示します。")
     watches = candidates[candidates["判定"].eq("監視")] if not candidates.empty else candidates
     is_early = watches.get("先回り監視", pd.Series(False, index=watches.index)).eq(True)
     lines.append("**先回り監視（高値更新前・買いサインではありません）**")
@@ -94,7 +97,7 @@ def build_discord_message(candidates, summary, threshold, scanned, failed, *,
     if morning.empty:
         watch = watches.loc[~is_early].head(5)
         if not watch.empty:
-            lines.append("📋 **寄り付き後の買い検討候補（急騰前の初動監視）**")
+            lines.append("📋 **監視銘柄（急騰前の初動監視・買いではありません）**")
             for rank, row in enumerate(watch.to_dict("records"), 1):
                 lines.append(
                     f"{rank}. **{row['コード']} {row['銘柄名']}**  {row['急騰初動点']:.1f}点"
@@ -102,8 +105,9 @@ def build_discord_message(candidates, summary, threshold, scanned, failed, *,
                     f" / 5日線乖離 {row['5日線乖離%']:+.2f}%"
                     f" / 出来高 {row['出来高倍率']:.1f}倍"
                 )
-            lines.append("寄り付き後に5日線を維持できるか確認する銘柄です。")
+            lines.append("初動点は監視順位の点数です。上昇確率や買い推奨を示すものではありません。")
     else:
+        lines.append(f"**買い：{len(morning)}銘柄（急騰初動ルール）**")
         lines.append("SBIの寄付き気配が前日終値比+3%以上なら成行見送りです。")
         for rank, row in enumerate(morning.to_dict("records"), 1):
             lines.append(
