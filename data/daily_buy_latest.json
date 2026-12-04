@@ -1,0 +1,12 @@
+{
+  "price_session": "2026-12-04",
+  "checked": 785,
+  "target": 786,
+  "rows": [
+    {
+      "code": "9007",
+      "name": "小田急電鉄",
+      "price": 1772.0
+    }
+  ]
+}
