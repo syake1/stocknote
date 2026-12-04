@@ -25,7 +25,9 @@ from stocknote_short import (
     short_technical_snapshot,
     short_watch_reason,
 )
-from stocknote_tracking import filter_new_notifications, merge_new_candidates
+from stocknote_daily_buy import last_price_session, latest_confirmed_session
+from stocknote_decline_counter import completed_daily_history
+from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy
 from stocknote_technicals import baseline_pullback_zone, daily_trend_context
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, save_rotation_snapshot
@@ -424,7 +426,25 @@ def update_rotation_ranking(market_score=50.0):
     return sector_rows, patterns
 
 
-def main():
+def select_buy_candidates(results, fundamentals_by_code):
+    ranked = sorted(results, key=lambda row: row["score"], reverse=True)
+    judged = []
+    for row in ranked[:max(TOP_N, FUNDAMENTAL_POOL)]:
+        code = row["code"]
+        if code not in fundamentals_by_code:
+            try:
+                fundamentals_by_code[code] = get_fundamentals(code)
+            except Exception as exc:
+                print(f"WARN fundamentals {code}: {exc}", file=sys.stderr)
+                fundamentals_by_code[code] = {"score": 50.0, "available": 0, "comment": "ファンダメンタル取得不可"}
+        enriched = add_fundamental_judgement(row, fundamentals_by_code[code])
+        if enriched and enriched["score"] >= MIN_SCORE:
+            judged.append(enriched)
+    judged.sort(key=lambda row: row["score"], reverse=True)
+    return judged[:TOP_N]
+
+
+def main(*, buy_display_only=False):
     if not os.path.exists(UNIVERSE):
         raise SystemExit(f"Saved universe not found: {UNIVERSE}. Register CSV in Stocknote first.")
     df = pd.read_csv(UNIVERSE, dtype=str, encoding="utf-8-sig")
@@ -440,14 +460,32 @@ def main():
         code = normalize_code(row.get(code_col, ""))
         if code:
             universe_by_code[code] = row.to_dict()
-    results=[]
+    now = datetime.now(JST)
+    expected_session = latest_confirmed_session(now)
+    results = []
+    daily_results = []
+    daily_checked = 0
     watch_rows = []
     short_technical = []
-    for i,(code,name) in enumerate(items,1):
+    for i, (code, name) in enumerate(items, 1):
+        if i % 25 == 0:
+            print(f"scanning {i}/{len(items)}", flush=True)
         try:
             hist = download_daily_history(code)
-            r=score_one(code,name,hist=hist,watch_rows=watch_rows if SEND_MEETING else None)
-            if r: results.append(r)
+            if buy_display_only:
+                hist = completed_daily_history(hist, now=now)
+                if last_price_session(hist) != expected_session:
+                    continue
+            session = last_price_session(hist)
+            r = score_one(code, name, hist=hist, watch_rows=watch_rows if SEND_MEETING and not buy_display_only else None)
+            if r:
+                results.append(r)
+            if session == expected_session:
+                daily_checked += 1
+                if r:
+                    daily_results.append(r)
+            if buy_display_only:
+                continue
             short_row = short_technical_snapshot(code, name, hist)
             if short_row:
                 reason = short_watch_reason(short_row)
@@ -456,24 +494,17 @@ def main():
                     short_technical.append(short_row)
         except Exception as exc:
             print(f"WARN {code}: {exc}", file=sys.stderr)
-        if i % 25 == 0: print(f"scanned {i}/{len(items)}")
-    # First select genuine Bollinger-band/75-day-line pullbacks. Fundamentals
-    # are deliberately evaluated afterwards, so valuation never promotes a
-    # high-priced stock that has not actually pulled back.
-    results.sort(key=lambda x:x["score"], reverse=True)
-    pool_size = max(TOP_N, FUNDAMENTAL_POOL)
-    judged = []
-    for row in results[:pool_size]:
-        try:
-            fundamentals = get_fundamentals(row["code"])
-        except Exception as exc:
-            print(f"WARN fundamentals {row['code']}: {exc}", file=sys.stderr)
-            fundamentals = {"score": 50.0, "available": 0, "comment": "ファンダメンタル取得不可"}
-        enriched = add_fundamental_judgement(row, fundamentals)
-        if enriched:
-            judged.append(enriched)
-    judged.sort(key=lambda x:x["score"], reverse=True)
-    candidates = [row for row in judged if row["score"] >= MIN_SCORE][:TOP_N]
+    fundamentals_by_code = {}
+    candidates = select_buy_candidates(results, fundamentals_by_code)
+    if daily_checked:
+        daily_buys = (candidates if len(daily_results) == len(results)
+                      else select_buy_candidates(daily_results, fundamentals_by_code))
+        if save_daily_buy(expected_session, daily_buys, daily_checked, len(items)):
+            print(f"Daily buy view: {expected_session} / {len(daily_buys)} buys / {daily_checked}/{len(items)} checked")
+    if buy_display_only:
+        if not daily_checked:
+            raise SystemExit(f"No confirmed prices for {expected_session}")
+        return
     events = merge_new_candidates(candidates)
     print(f"buy scan: {len(results)} technical matches / {len(candidates)} selected / {len(events)} newly saved")
     try:
@@ -552,5 +583,5 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main(buy_display_only="--buy-display-only" in sys.argv[1:])
 

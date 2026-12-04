@@ -52,7 +52,7 @@ from stocknote_short import (
     short_reversal_confirmed,
     short_watch_reason,
 )
-from stocknote_surge_view import render_saved_surge_candidates
+from stocknote_daily_buy import render_daily_buy
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, load_rotation_history
 
@@ -99,7 +99,7 @@ with st.sidebar:
 
 decline_price_column = PRICE_LABELS[decline_price_label]
 
-render_saved_surge_candidates()
+render_daily_buy()
 
 st.markdown("## 📌 現在監視中の候補")
 stored_active_candidates = load_active()

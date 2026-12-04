@@ -1,4 +1,3 @@
-from pathlib import Path
 from types import SimpleNamespace
 
 import pandas as pd
@@ -6,11 +5,8 @@ from streamlit.testing.v1 import AppTest
 
 import stocknote_surge
 import stocknote_surge_view as view
-import stocknote_tracking
-import stocknote_universe
 
 
-APP = Path(__file__).resolve().parents[1] / "app.py"
 SCRIPT = "from stocknote_surge_view import render_saved_surge_candidates\nrender_saved_surge_candidates()"
 
 
@@ -32,18 +28,12 @@ def set_saved_scan(monkeypatch, rows, *, passed, hours_ago=0):
     ))
 
 
-def test_scanner_shows_only_buys_without_csv_or_manual_scan(monkeypatch):
+def test_surge_component_shows_only_verified_buys(monkeypatch):
     set_saved_scan(monkeypatch, saved_rows(), passed=True)
-    monkeypatch.setattr(stocknote_tracking, "load_active", lambda: [])
-    monkeypatch.setattr(stocknote_universe, "load_universe", lambda: (None, None))
-
-    app = AppTest.from_file(str(APP), default_timeout=20).run()
-    app.switch_page("pages/1_統合スキャナー.py").run()
+    app = AppTest.from_string(SCRIPT).run()
     assert not app.exception
     assert app.header[0].value == "朝成買い候補（1銘柄）"
     assert [frame.value["コード"].tolist() for frame in app.dataframe] == [["130A"]]
-    assert app.session_state["scan_results"] is None
-    assert len(app.get("plotly_chart")) == 0
 
     price = next(widget for widget in app.number_input if widget.label == "SBIの寄り付き気配値")
     price.set_value(1029).run()
