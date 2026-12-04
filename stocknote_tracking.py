@@ -13,6 +13,7 @@ from pathlib import Path
 
 DATA_DIR = Path(os.getenv("STOCKNOTE_DATA_DIR", "data"))
 ACTIVE_PATH = DATA_DIR / "active_buy_candidates.json"
+DAILY_BUY_PATH = DATA_DIR / "daily_buy_latest.json"
 HISTORY_PATH = DATA_DIR / "candidate_history.json"
 NOTICE_PATH = DATA_DIR / "candidate_notice_state.json"
 TRACKING_DAYS = int(os.getenv("STOCKNOTE_TRACKING_DAYS", "14"))
@@ -41,6 +42,38 @@ def _write(path, value):
         json.dump(value, fh, ensure_ascii=False, indent=2, allow_nan=False)
         fh.write("\n")
     os.replace(tmp, path)
+
+
+def load_daily_buy():
+    value = _read(DAILY_BUY_PATH, {})
+    if not isinstance(value, dict):
+        return {}
+    rows, checked, target = value.get("rows"), value.get("checked"), value.get("target")
+    if (not isinstance(value.get("price_session"), str)
+            or not isinstance(rows, list)
+            or type(checked) is not int or type(target) is not int
+            or not 0 < checked <= target
+            or not all(isinstance(row, dict) and {"code", "name", "price"} <= row.keys() for row in rows)):
+        return {}
+    return value
+
+
+def save_daily_buy(price_session, candidates, checked, target):
+    if not 0 < checked <= target:
+        return False
+    previous = load_daily_buy()
+    if (previous.get("price_session", "") > price_session
+            or (previous.get("price_session") == price_session and previous["checked"] > checked)):
+        return False
+    rows = [
+        {key: row[key] for key in ("code", "name", "price")}
+        for row in candidates
+        if row.get("bb_buy_signal") is True
+    ]
+    snapshot = {"price_session": price_session, "checked": checked, "target": target, "rows": rows}
+    if snapshot != previous:
+        _write(DAILY_BUY_PATH, snapshot)
+    return True
 
 
 def load_active():

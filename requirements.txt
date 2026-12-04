@@ -9,3 +9,4 @@ altair
 curl_cffi
 deep-translator
 openpyxl
+exchange-calendars>=4.10,<5
