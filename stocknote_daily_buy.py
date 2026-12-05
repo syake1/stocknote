@@ -8,7 +8,7 @@ import exchange_calendars
 import numpy as np
 import pandas as pd
 
-from stocknote_tracking import load_daily_buy
+from stocknote_tracking import load_daily_buy, load_daily_pullback
 
 TOKYO = ZoneInfo("Asia/Tokyo")
 
@@ -50,10 +50,80 @@ def last_price_session(history):
     return day.date().isoformat()
 
 
-def render_daily_buy():
+def daily_pullback_snapshot(history, session):
+    """Evaluate the latest completed bar; None means insufficient data."""
+    if last_price_session(history) != session:
+        return None
+    if isinstance(history.columns, pd.MultiIndex):
+        history = history.copy(deep=False)
+        history.columns = history.columns.get_level_values(0)
+    if "Low" not in history or len(history) < 80:
+        return None
+
+    closes = pd.to_numeric(history["Close"].iloc[-80:], errors="coerce")
+    low = pd.to_numeric(history["Low"].iloc[-1], errors="coerce")
+    if not np.isfinite(closes).all() or not (closes > 0).all() or not np.isfinite(low):
+        return None
+    price = float(closes.iloc[-1])
+    if not 0 < low <= price:
+        return None
+
+    last_25 = closes.iloc[-25:]
+    lower = float(last_25.mean() - 2 * last_25.std())
+    # The two 75-bar averages share 70 bars.
+    ma75_rising = float(closes.iloc[-5:].sum()) > float(closes.iloc[:5].sum())
+    return {"price": price, "low": float(low), "bb_lower": lower,
+            "matches": bool(ma75_rising and low <= lower)}
+
+
+def _show_candidate_table(rows, labels, *, key):
     import streamlit as st
 
     from stocknote_candidate_view import selected_candidate
+
+    event = st.dataframe(
+        pd.DataFrame([{label: row[field] for field, label in labels} for row in rows]),
+        hide_index=True,
+        width="stretch",
+        key=key,
+        on_select="rerun",
+        selection_mode="single-cell",
+    )
+    return selected_candidate(rows, event.selection)
+
+
+def render_daily_pullback():
+    import streamlit as st
+
+    st.header("翌朝の成行候補：75日線とBB下限", anchor="daily-pullback")
+    session = latest_confirmed_session()
+    snapshot = load_daily_pullback()
+    if snapshot.get("price_session") != session:
+        st.info(f"{session} の確定足による候補はまだ集計されていません。")
+        return
+
+    rows = snapshot["rows"]
+    checked, target = snapshot["checked"], snapshot["target"]
+    entry_session = tokyo_exchange().next_session(pd.Timestamp(session)).date().isoformat()
+    st.caption(f"判定日 {session} ｜ 対象の寄り付き {entry_session} ｜ 確定足を確認 {checked}/{target} 銘柄")
+    st.caption("75日線が5営業日前より高く、当日の安値がBB下限（25日・−2σ）に到達。売買成績は未検証です。")
+    if not rows:
+        st.info("確認できた銘柄に該当はありません。")
+        return
+    selected = _show_candidate_table(
+        rows,
+        [("code", "コード"), ("name", "銘柄名"), ("price", "判定終値"), ("low", "当日安値"),
+         ("bb_lower", "BB下限（−2σ）")],
+        key=f"daily_pullback_stocks_{session}",
+    )
+    if selected:
+        from stocknote_candidate_chart import render_daily_chart
+
+        render_daily_chart(selected, key="daily_pullback_selected_chart")
+
+
+def render_daily_buy():
+    import streamlit as st
 
     st.header("買い判定", anchor="daily-buy")
     session = latest_confirmed_session()
@@ -67,18 +137,11 @@ def render_daily_buy():
     target = snapshot["target"]
     selected = None
     if rows:
-        event = st.dataframe(
-            pd.DataFrame([
-                {"判定": "買い", "コード": row["code"], "銘柄名": row["name"], "判定終値": row["price"]}
-                for row in rows
-            ]),
-            hide_index=True,
-            width="stretch",
+        selected = _show_candidate_table(
+            [dict(row, status="買い") for row in rows],
+            [("status", "判定"), ("code", "コード"), ("name", "銘柄名"), ("price", "判定終値")],
             key=f"daily_buy_stocks_{session}",
-            on_select="rerun",
-            selection_mode="single-cell",
         )
-        selected = selected_candidate(rows, event.selection)
     elif checked == target:
         st.write("買い 0銘柄")
     else:
