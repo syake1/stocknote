@@ -10,9 +10,15 @@ import streamlit as st
 import yfinance as yf
 
 import stocknote_candidate_view
+import stocknote_tracking
 from stocknote_detail import render_extended_detail
 # Streamlit Cloud can keep helper modules cached across source deployments.
 importlib.reload(stocknote_candidate_view)
+if not hasattr(stocknote_tracking, "load_daily_pullback"):
+    importlib.reload(stocknote_tracking)
+import stocknote_daily_buy
+if not hasattr(stocknote_daily_buy, "render_daily_pullback"):
+    importlib.reload(stocknote_daily_buy)
 from stocknote_candidate_view import (
     candidate_status,
     price_change,
