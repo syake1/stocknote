@@ -378,9 +378,11 @@ def build_rotation_discord_message(sector_rows, candidates, now=None):
                 f" / {row['業種・テーマ']} / {row.get('扱い', '監視')}"
                 f" / 1日 {float(row.get('1日%', 0)):+.2f}%"
             )
+            if row.get("循環押し目買い"):
+                lines.append(f"  根拠：{row.get('循環買い理由', '')} / 検証：未検証 / ニュース材料：未連携")
     else:
         lines.append("セクター内の個別銘柄は5日線条件待ちです。")
-    lines.append("上昇後のセクターは追わず、初動と5日線付近を優先します。")
+    lines.append("循環押し目買いはBB下側からの反発初日・2日目を判定（未検証）。過熱は追いません。")
     return "\n".join(lines)
 
 
