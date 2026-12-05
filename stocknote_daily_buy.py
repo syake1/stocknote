@@ -53,6 +53,8 @@ def last_price_session(history):
 def render_daily_buy():
     import streamlit as st
 
+    from stocknote_candidate_view import selected_candidate
+
     st.header("買い判定", anchor="daily-buy")
     session = latest_confirmed_session()
     snapshot = load_daily_buy()
@@ -63,13 +65,26 @@ def render_daily_buy():
     rows = snapshot["rows"]
     checked = snapshot["checked"]
     target = snapshot["target"]
+    selected = None
     if rows:
-        st.dataframe(pd.DataFrame([
-            {"判定": "買い", "コード": row["code"], "銘柄名": row["name"], "判定終値": row["price"]}
-            for row in rows
-        ]), hide_index=True, width="stretch")
+        event = st.dataframe(
+            pd.DataFrame([
+                {"判定": "買い", "コード": row["code"], "銘柄名": row["name"], "判定終値": row["price"]}
+                for row in rows
+            ]),
+            hide_index=True,
+            width="stretch",
+            key=f"daily_buy_stocks_{session}",
+            on_select="rerun",
+            selection_mode="single-cell",
+        )
+        selected = selected_candidate(rows, event.selection)
     elif checked == target:
         st.write("買い 0銘柄")
     else:
         st.info("取得できた銘柄の中では買い判定がありません。")
     st.caption(f"株価基準日 {session} ｜ 確定足を確認 {checked}/{target} 銘柄")
+    if selected:
+        from stocknote_candidate_chart import render_daily_chart
+
+        render_daily_chart(selected, key="daily_buy_selected_chart")

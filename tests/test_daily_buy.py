@@ -1,9 +1,12 @@
 from pathlib import Path
+from types import SimpleNamespace
 
 import pandas as pd
+import streamlit as st
 from streamlit.testing.v1 import AppTest
 
 import morning_scan
+import stocknote_candidate_chart
 import stocknote_daily_buy as daily
 import stocknote_tracking as tracking
 import stocknote_universe
@@ -59,6 +62,28 @@ def test_old_result_and_complete_zero_are_distinct(monkeypatch):
     snapshot.update(price_session=SESSION, rows=[])
     app.run()
     assert any(item.value == "買い 0銘柄" for item in app.markdown)
+
+
+def test_selecting_a_daily_buy_opens_only_its_chart(monkeypatch):
+    second = dict(BUY, code="9007", name="小田急電鉄")
+    monkeypatch.setattr(daily, "latest_confirmed_session", lambda: SESSION)
+    monkeypatch.setattr(daily, "load_daily_buy", lambda: {
+        "price_session": SESSION, "checked": 2, "target": 2, "rows": [BUY, second],
+    })
+    calls = []
+    selection = {"cells": []}
+    monkeypatch.setattr(st, "dataframe", lambda *args, **kwargs: SimpleNamespace(selection=selection))
+    monkeypatch.setattr(
+        stocknote_candidate_chart, "render_daily_chart", lambda row, **kwargs: calls.append(row["code"]),
+    )
+    app = AppTest.from_string(SCRIPT).run()
+    assert not app.exception
+    assert calls == []
+
+    selection["cells"] = [(1, "銘柄名")]
+    app.run()
+    assert not app.exception
+    assert calls == ["9007"]
 
 
 def test_display_only_scan_ignores_an_old_or_missing_bar_and_does_not_notify(tmp_path, monkeypatch):
