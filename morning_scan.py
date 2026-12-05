@@ -25,9 +25,9 @@ from stocknote_short import (
     short_technical_snapshot,
     short_watch_reason,
 )
-from stocknote_daily_buy import last_price_session, latest_confirmed_session
+from stocknote_daily_buy import daily_pullback_snapshot, last_price_session, latest_confirmed_session
 from stocknote_decline_counter import completed_daily_history
-from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy
+from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy, save_daily_pullback
 from stocknote_technicals import baseline_pullback_zone, daily_trend_context
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, save_rotation_snapshot
@@ -465,6 +465,8 @@ def main(*, buy_display_only=False):
     results = []
     daily_results = []
     daily_checked = 0
+    pullback_rows = []
+    pullback_checked = 0
     watch_rows = []
     short_technical = []
     for i, (code, name) in enumerate(items, 1):
@@ -476,6 +478,15 @@ def main(*, buy_display_only=False):
                 hist = completed_daily_history(hist, now=now)
                 if last_price_session(hist) != expected_session:
                     continue
+            try:
+                confirmed = hist if buy_display_only else completed_daily_history(hist, now=now)
+                pullback = daily_pullback_snapshot(confirmed, expected_session)
+                if pullback is not None:
+                    pullback_checked += 1
+                    if pullback.pop("matches"):
+                        pullback_rows.append(dict(pullback, code=code, name=name or code))
+            except Exception as exc:
+                print(f"WARN pullback {code}: {exc}", file=sys.stderr)
             session = last_price_session(hist)
             r = score_one(code, name, hist=hist, watch_rows=watch_rows if SEND_MEETING and not buy_display_only else None)
             if r:
@@ -494,6 +505,8 @@ def main(*, buy_display_only=False):
                     short_technical.append(short_row)
         except Exception as exc:
             print(f"WARN {code}: {exc}", file=sys.stderr)
+    if pullback_checked and save_daily_pullback(expected_session, pullback_rows, pullback_checked, len(items)):
+        print(f"Daily pullback: {expected_session} / {len(pullback_rows)} candidates / {pullback_checked}/{len(items)} checked")
     fundamentals_by_code = {}
     candidates = select_buy_candidates(results, fundamentals_by_code)
     if daily_checked:

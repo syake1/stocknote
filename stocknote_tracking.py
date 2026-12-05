@@ -14,6 +14,7 @@ from pathlib import Path
 DATA_DIR = Path(os.getenv("STOCKNOTE_DATA_DIR", "data"))
 ACTIVE_PATH = DATA_DIR / "active_buy_candidates.json"
 DAILY_BUY_PATH = DATA_DIR / "daily_buy_latest.json"
+DAILY_PULLBACK_PATH = DATA_DIR / "daily_pullback_latest.json"
 HISTORY_PATH = DATA_DIR / "candidate_history.json"
 NOTICE_PATH = DATA_DIR / "candidate_notice_state.json"
 TRACKING_DAYS = int(os.getenv("STOCKNOTE_TRACKING_DAYS", "14"))
@@ -44,8 +45,8 @@ def _write(path, value):
     os.replace(tmp, path)
 
 
-def load_daily_buy():
-    value = _read(DAILY_BUY_PATH, {})
+def _load_daily_snapshot(path, row_fields):
+    value = _read(path, {})
     if not isinstance(value, dict):
         return {}
     rows, checked, target = value.get("rows"), value.get("checked"), value.get("target")
@@ -53,27 +54,44 @@ def load_daily_buy():
             or not isinstance(rows, list)
             or type(checked) is not int or type(target) is not int
             or not 0 < checked <= target
-            or not all(isinstance(row, dict) and {"code", "name", "price"} <= row.keys() for row in rows)):
+            or not all(isinstance(row, dict) and row_fields <= row.keys() for row in rows)):
         return {}
     return value
 
 
-def save_daily_buy(price_session, candidates, checked, target):
+def _save_daily_snapshot(path, previous, price_session, rows, checked, target):
     if not 0 < checked <= target:
         return False
-    previous = load_daily_buy()
     if (previous.get("price_session", "") > price_session
             or (previous.get("price_session") == price_session and previous["checked"] > checked)):
         return False
+    snapshot = {"price_session": price_session, "checked": checked, "target": target, "rows": rows}
+    if snapshot != previous:
+        _write(path, snapshot)
+    return True
+
+
+def load_daily_buy():
+    return _load_daily_snapshot(DAILY_BUY_PATH, {"code", "name", "price"})
+
+
+def save_daily_buy(price_session, candidates, checked, target):
     rows = [
         {key: row[key] for key in ("code", "name", "price")}
         for row in candidates
         if row.get("bb_buy_signal") is True
     ]
-    snapshot = {"price_session": price_session, "checked": checked, "target": target, "rows": rows}
-    if snapshot != previous:
-        _write(DAILY_BUY_PATH, snapshot)
-    return True
+    return _save_daily_snapshot(DAILY_BUY_PATH, load_daily_buy(), price_session, rows, checked, target)
+
+
+def load_daily_pullback():
+    return _load_daily_snapshot(DAILY_PULLBACK_PATH, {"code", "name", "price", "low", "bb_lower"})
+
+
+def save_daily_pullback(price_session, rows, checked, target):
+    return _save_daily_snapshot(
+        DAILY_PULLBACK_PATH, load_daily_pullback(), price_session, rows, checked, target,
+    )
 
 
 def load_active():

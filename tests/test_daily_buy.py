@@ -10,12 +10,69 @@ import stocknote_candidate_chart
 import stocknote_daily_buy as daily
 import stocknote_tracking as tracking
 import stocknote_universe
+from stocknote_decline_counter import completed_daily_history
 
 
 SESSION = "2026-12-04"
 APP = Path(__file__).resolve().parents[1] / "app.py"
 SCRIPT = "from stocknote_daily_buy import render_daily_buy; render_daily_buy()"
 BUY = {"code": "2809", "name": "買い判定銘柄", "price": 3000.0, "bb_buy_signal": True}
+
+
+def pullback_bars():
+    index = pd.bdate_range(end=SESSION, periods=80)
+    return pd.DataFrame(
+        {"Close": [100] * 75 + [109, 110, 111, 112, 103], "Low": [90.0] * 80},
+        index=index,
+    )
+
+
+def test_early_pullback_accepts_a_lower_band_touch_without_rebound():
+    bars = pullback_bars()
+    result = daily.daily_pullback_snapshot(bars, SESSION)
+    assert result["matches"]
+    assert bars["Close"].iloc[-1] < bars["Close"].iloc[-2]
+    assert bars["Close"].iloc[-1] < bars["Close"].iloc[-5:].mean()
+
+    bars.loc[SESSION, "Low"] = result["bb_lower"]
+    assert daily.daily_pullback_snapshot(bars, SESSION)["matches"]
+    bars.loc[SESSION, "Low"] += 0.01
+    assert not daily.daily_pullback_snapshot(bars, SESSION)["matches"]
+
+
+def test_early_pullback_requires_rising_ma75_and_usable_latest_bar():
+    bars = pullback_bars()
+    bars.iloc[:5, bars.columns.get_loc("Close")] = [109, 110, 111, 112, 103]
+    assert not daily.daily_pullback_snapshot(bars, SESSION)["matches"]
+    bars.iloc[0, bars.columns.get_loc("Close")] = 125
+    assert not daily.daily_pullback_snapshot(bars, SESSION)["matches"]
+    assert daily.daily_pullback_snapshot(bars.iloc[:-1], SESSION) is None
+
+    bars.loc[SESSION, "Low"] = float("nan")
+    assert daily.daily_pullback_snapshot(bars, SESSION) is None
+
+
+def test_incomplete_next_bar_cannot_create_early_pullback():
+    bars = pullback_bars()
+    bars.loc[SESSION, "Low"] = 103
+    bars.loc[pd.Timestamp("2026-12-07")] = {"Close": 105, "Low": 90}
+    confirmed = completed_daily_history(bars, now="2026-12-07 11:00+09:00")
+    assert not daily.daily_pullback_snapshot(confirmed, SESSION)["matches"]
+
+
+def test_next_opening_section_uses_the_latest_snapshot_and_lists_matches(monkeypatch):
+    monkeypatch.setattr(daily, "latest_confirmed_session", lambda: SESSION)
+    snapshot = {"price_session": "2026-12-03", "checked": 1, "target": 2,
+                "rows": [dict(BUY, low=2800, bb_lower=2810)]}
+    monkeypatch.setattr(daily, "load_daily_pullback", lambda: snapshot)
+    app = AppTest.from_string("from stocknote_daily_buy import render_daily_pullback; render_daily_pullback()").run()
+    assert not app.exception
+    assert not app.dataframe
+    snapshot["price_session"] = SESSION
+    app.run()
+    assert not app.exception
+    assert app.dataframe[0].value["コード"].tolist() == ["2809"]
+    assert any("対象の寄り付き 2026-12-07" in caption.value for caption in app.caption)
 
 
 def test_expected_session_uses_jpx_close_holidays_and_weekends():
@@ -46,7 +103,8 @@ def test_sidebar_page_displays_clear_buy_from_the_latest_snapshot(monkeypatch):
     app = AppTest.from_file(str(APP), default_timeout=20).run()
     app.switch_page("pages/1_統合スキャナー.py").run()
     assert not app.exception
-    assert app.header[0].value == "買い判定"
+    assert app.header[0].value == "翌朝の成行候補：75日線とBB下限"
+    assert any(header.value == "買い判定" for header in app.header)
     assert app.dataframe[0].value[["判定", "コード"]].values.tolist() == [["買い", "2809"]]
     assert any(SESSION in caption.value for caption in app.caption)
 
@@ -112,3 +170,24 @@ def test_display_only_scan_ignores_an_old_or_missing_bar_and_does_not_notify(tmp
         "price_session": SESSION, "checked": 1, "target": 3,
         "rows": [{"code": "2809", "name": BUY["name"], "price": BUY["price"]}],
     }
+
+
+def test_scan_saves_early_candidate_even_if_regular_buy_fails(tmp_path, monkeypatch):
+    universe = tmp_path / "watchlist.csv"
+    pd.DataFrame({"コード": ["2809", "5192"], "銘柄名": ["A", "B"]}).to_csv(universe, index=False)
+    bars = pullback_bars()
+    monkeypatch.setattr(morning_scan, "UNIVERSE", universe)
+    monkeypatch.setattr(morning_scan, "latest_confirmed_session", lambda now: SESSION)
+    monkeypatch.setattr(morning_scan, "completed_daily_history", lambda hist, now: hist)
+    monkeypatch.setattr(morning_scan, "download_daily_history", lambda code: bars if code == "2809" else bars.iloc[:-1])
+    monkeypatch.setattr(morning_scan, "score_one", lambda *args, **kwargs: None)
+    monkeypatch.setattr(tracking, "DAILY_BUY_PATH", tmp_path / "buy.json")
+    monkeypatch.setattr(tracking, "DAILY_PULLBACK_PATH", tmp_path / "pullback.json")
+
+    morning_scan.main(buy_display_only=True)
+
+    assert tracking.load_daily_buy()["rows"] == []
+    snapshot = tracking.load_daily_pullback()
+    assert snapshot["price_session"] == SESSION
+    assert (snapshot["checked"], snapshot["target"]) == (1, 2)
+    assert [row["code"] for row in snapshot["rows"]] == ["2809"]
