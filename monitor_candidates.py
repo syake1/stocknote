@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from stocknote_technicals import download_and_calculate
+from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_tracking import filter_new_notifications, load_active, update_active
 
 WEBHOOK = os.getenv("DISCORD_WEBHOOK", "").strip()
@@ -45,6 +46,7 @@ def _save_ma5_notice_state(state):
 def ma5_buy_events(rows):
     """Return only never-notified latest-bar MA5 upward crosses."""
     state = _load_ma5_notice_state()
+    restrictions = load_market_restrictions()
     events = []
     for row in rows:
         if row.get("entry_rule_version") != ENTRY_RULE_VERSION:
@@ -54,7 +56,7 @@ def ma5_buy_events(rows):
             continue
         code = str(row.get("code", "")).strip()
         bar_time = str(row.get("ma5_bar_time", "")).strip()
-        if not code or not bar_time or state.get(code) == bar_time:
+        if not code or stock_code(code) in restrictions or not bar_time or state.get(code) == bar_time:
             continue
         events.append({
             "code": code, "name": row.get("name") or code,

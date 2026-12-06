@@ -1,3 +1,4 @@
+import importlib
 import os
 import re
 import sqlite3
@@ -8,6 +9,10 @@ import streamlit as st
 import yfinance as yf
 
 from stocknote_holding_analysis import analyze_holding, market_score
+from stocknote_market_status import load_market_restrictions, stock_code
+import stocknote_candidate_view
+if not hasattr(stocknote_candidate_view, "load_market_restrictions"):
+    importlib.reload(stocknote_candidate_view)
 from stocknote_candidate_view import render_candidate_table
 from stocknote_tracking import holding_performance, load_active, load_history
 
@@ -73,12 +78,15 @@ init_db()
 st.markdown("## 🔄 5日線上抜けの監視")
 st.caption("逆張り候補が終値で5日線を下から上抜けた当日を初動サインにします。パラボリックは参考表示だけです。")
 stored_auto_active = load_active()
+market_restrictions = load_market_restrictions()
+excluded = [item for item in stored_auto_active if stock_code(item.get("code")) in market_restrictions]
 auto_active = [
     item for item in stored_auto_active
     if item.get("entry_rule_version") == ENTRY_RULE_VERSION
     and item.get("bb_lower_touched") is True
+    and stock_code(item.get("code")) not in market_restrictions
 ]
-hidden_old_candidates = len(stored_auto_active) - len(auto_active)
+hidden_old_candidates = len(stored_auto_active) - len(auto_active) - len(excluded)
 if hidden_old_candidates:
     st.caption(f"BB下限未到達または旧条件の候補 {hidden_old_candidates}銘柄は監視対象から除外しました。")
 
@@ -95,6 +103,10 @@ if waiting_candidates:
         render_candidate_table(waiting_candidates, key="tracking_waiting_candidates")
 elif not auto_active:
     st.caption("監視対象はありません。統合スキャナーで条件に合う銘柄が検出されると追加されます。")
+
+if excluded:
+    with st.expander(f"買い対象外：東証の監理・整理銘柄（{len(excluded)}銘柄）", expanded=True):
+        render_candidate_table(excluded, key="tracking_market_restricted")
 
 with st.expander("📚 14日間の監視を終了した検証履歴"):
     completed = load_history()

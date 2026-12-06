@@ -4,6 +4,8 @@ import re
 from datetime import datetime
 from zoneinfo import ZoneInfo
 
+from stocknote_market_status import load_market_restrictions, stock_code
+
 
 def _number(value):
     try:
@@ -56,6 +58,9 @@ def candidate_day(candidate, today=None):
 
 
 def candidate_status(candidate):
+    restriction = load_market_restrictions().get(stock_code(candidate.get("code")))
+    if restriction:
+        return f"買い対象外：{restriction}"
     if "bb_buy_signal" in candidate:
         return "買い" if candidate.get("buy_eligible") and candidate["bb_buy_signal"] else "監視"
     # Legacy rows have no BB decision; do not promote them from MA5 alone.

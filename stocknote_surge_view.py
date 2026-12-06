@@ -5,6 +5,7 @@ import streamlit as st
 
 from stocknote_candidate_chart import render_daily_chart
 from stocknote_candidate_view import candidate_code, selected_candidate
+from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_surge import (
     load_surge_candidates,
     market_order_decision,
@@ -76,7 +77,8 @@ def render_saved_surge_candidates():
     required = {"コード", "銘柄名", "判定"}
     buy = rows.iloc[:0]
     if eligible and required.issubset(rows.columns):
-        buy = rows.loc[rows["判定"].eq("朝成候補")]
+        restrictions = load_market_restrictions()
+        buy = rows.loc[rows["判定"].eq("朝成候補") & ~rows["コード"].map(stock_code).isin(restrictions)]
 
     st.header(f"朝成買い候補（{len(buy)}銘柄）", anchor="surge-candidates")
     if buy.empty:
