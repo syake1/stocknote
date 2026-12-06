@@ -191,3 +191,20 @@ def test_scan_saves_early_candidate_even_if_regular_buy_fails(tmp_path, monkeypa
     assert snapshot["price_session"] == SESSION
     assert (snapshot["checked"], snapshot["target"]) == (1, 2)
     assert [row["code"] for row in snapshot["rows"]] == ["2809"]
+
+
+def test_scan_does_not_promote_designated_stocks_for_either_buy_rule(tmp_path, monkeypatch):
+    universe = tmp_path / "watchlist.csv"
+    pd.DataFrame({"コード": ["4714"], "銘柄名": ["リソー教育グループ"]}).to_csv(universe, index=False)
+    monkeypatch.setattr(morning_scan, "UNIVERSE", universe)
+    monkeypatch.setattr(morning_scan, "latest_confirmed_session", lambda now: SESSION)
+    monkeypatch.setattr(morning_scan, "completed_daily_history", lambda hist, now: hist)
+    monkeypatch.setattr(morning_scan, "download_daily_history", lambda code: pullback_bars())
+    monkeypatch.setattr(morning_scan, "load_market_restrictions", lambda: {"4714": "監理銘柄（確認中）"})
+    monkeypatch.setattr(tracking, "DAILY_BUY_PATH", tmp_path / "buy.json")
+    monkeypatch.setattr(tracking, "DAILY_PULLBACK_PATH", tmp_path / "pullback.json")
+    monkeypatch.setattr(morning_scan, "score_one", lambda *args, **kwargs: dict(BUY, score=95))
+
+    morning_scan.main(buy_display_only=True)
+    assert tracking.load_daily_buy()["rows"] == []
+    assert tracking.load_daily_pullback()["rows"] == []

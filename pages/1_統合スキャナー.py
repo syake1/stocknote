@@ -17,7 +17,7 @@ importlib.reload(stocknote_candidate_view)
 if not hasattr(stocknote_tracking, "load_daily_pullback"):
     importlib.reload(stocknote_tracking)
 import stocknote_daily_buy
-if not hasattr(stocknote_daily_buy, "render_daily_pullback"):
+if not hasattr(stocknote_daily_buy, "load_market_restrictions"):
     importlib.reload(stocknote_daily_buy)
 from stocknote_candidate_view import (
     candidate_status,
@@ -40,6 +40,7 @@ from stocknote_decline_counter import (
     summarize_strategy_trades,
 )
 from stocknote_fundamentals import get_fundamentals
+from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_universe import delete_universe as delete_saved_universe
 from stocknote_universe import load_universe as load_saved_universe
 from stocknote_universe import save_universe as save_saved_universe
@@ -1126,6 +1127,8 @@ if u is not None and not u.empty:
 if st.session_state.scan_results is not None:
     ok = [r for r in st.session_state.scan_results if not r.get("error")]
     bad = [r for r in st.session_state.scan_results if r.get("error")]
+    restrictions = load_market_restrictions()
+    buy_allowed = [r for r in ok if stock_code(r.get("コード")) not in restrictions]
     st.caption(f"分析成功 {len(ok)}銘柄 / 失敗 {len(bad)}銘柄")
     if not ok:
         st.error("分析できた銘柄がありません。")
@@ -1178,7 +1181,7 @@ if st.session_state.scan_results is not None:
 
         count_min, count_max = decline_candidate_range
         decline_candidates = sorted(
-            [r for r in ok if count_min <= int(r.get("下げ日数") or 0) <= count_max],
+            [r for r in buy_allowed if count_min <= int(r.get("下げ日数") or 0) <= count_max],
             key=lambda row: (
                 not bool(row.get("下げ買い本日到達")),
                 int(row.get("下げ日数") or 0),
@@ -1186,11 +1189,11 @@ if st.session_state.scan_results is not None:
             ),
         )
         decline_add_candidates = sorted(
-            [r for r in ok if int(r.get("下げ日数") or 0) >= decline_add_count],
+            [r for r in buy_allowed if int(r.get("下げ日数") or 0) >= decline_add_count],
             key=lambda row: (-int(row.get("下げ日数") or 0), str(row.get("コード", ""))),
         )
         bb_lower_candidates = sorted(
-            [r for r in ok if bool(r.get("BB下限到達"))],
+            [r for r in buy_allowed if bool(r.get("BB下限到達"))],
             key=lambda row: (
                 str(row.get("BB下限到達日") or ""),
                 -float(row.get("BB位置σ") or 0.0),
@@ -1211,7 +1214,7 @@ if st.session_state.scan_results is not None:
             decline_added_trades.extend(
                 [{**identity, **trade} for trade in r.get("_下げ追加買い取引", [])]
             )
-        buy_pre = [r for r in ok if r.get("買い対象")]
+        buy_pre = [r for r in buy_allowed if r.get("買い対象")]
         with st.spinner("逆張り候補のファンダメンタルを確認中…"):
             for r in buy_pre:
                 f = fundamental_employee(r["コード"])

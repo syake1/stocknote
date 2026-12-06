@@ -8,6 +8,7 @@ import exchange_calendars
 import numpy as np
 import pandas as pd
 
+from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_tracking import load_daily_buy, load_daily_pullback
 
 TOKYO = ZoneInfo("Asia/Tokyo")
@@ -92,6 +93,11 @@ def _show_candidate_table(rows, labels, *, key):
     return selected_candidate(rows, event.selection)
 
 
+def _unrestricted_rows(rows):
+    restrictions = load_market_restrictions()
+    return [row for row in rows if stock_code(row.get("code")) not in restrictions]
+
+
 def render_daily_pullback():
     import streamlit as st
 
@@ -102,7 +108,7 @@ def render_daily_pullback():
         st.info(f"{session} の確定足による候補はまだ集計されていません。")
         return
 
-    rows = snapshot["rows"]
+    rows = _unrestricted_rows(snapshot["rows"])
     checked, target = snapshot["checked"], snapshot["target"]
     entry_session = tokyo_exchange().next_session(pd.Timestamp(session)).date().isoformat()
     st.caption(f"判定日 {session} ｜ 対象の寄り付き {entry_session} ｜ 確定足を確認 {checked}/{target} 銘柄")
@@ -132,7 +138,7 @@ def render_daily_buy():
         st.info(f"{session} の確定足による買い判定を確認中です。")
         return
 
-    rows = snapshot["rows"]
+    rows = _unrestricted_rows(snapshot["rows"])
     checked = snapshot["checked"]
     target = snapshot["target"]
     selected = None

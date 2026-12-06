@@ -27,6 +27,7 @@ from stocknote_short import (
 )
 from stocknote_daily_buy import daily_pullback_snapshot, last_price_session, latest_confirmed_session
 from stocknote_decline_counter import completed_daily_history
+from stocknote_market_status import load_market_restrictions, refresh_market_restrictions, stock_code
 from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy, save_daily_pullback
 from stocknote_technicals import baseline_pullback_zone, daily_trend_context
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
@@ -462,6 +463,7 @@ def main(*, buy_display_only=False):
             universe_by_code[code] = row.to_dict()
     now = datetime.now(JST)
     expected_session = latest_confirmed_session(now)
+    restrictions = load_market_restrictions() if buy_display_only else refresh_market_restrictions()
     results = []
     daily_results = []
     daily_checked = 0
@@ -474,6 +476,7 @@ def main(*, buy_display_only=False):
             print(f"scanning {i}/{len(items)}", flush=True)
         try:
             hist = download_daily_history(code)
+            buy_blocked = stock_code(code) in restrictions
             if buy_display_only:
                 hist = completed_daily_history(hist, now=now)
                 if last_price_session(hist) != expected_session:
@@ -483,12 +486,14 @@ def main(*, buy_display_only=False):
                 pullback = daily_pullback_snapshot(confirmed, expected_session)
                 if pullback is not None:
                     pullback_checked += 1
-                    if pullback.pop("matches"):
+                    if pullback.pop("matches") and not buy_blocked:
                         pullback_rows.append(dict(pullback, code=code, name=name or code))
             except Exception as exc:
                 print(f"WARN pullback {code}: {exc}", file=sys.stderr)
             session = last_price_session(hist)
-            r = score_one(code, name, hist=hist, watch_rows=watch_rows if SEND_MEETING and not buy_display_only else None)
+            r = None if buy_blocked else score_one(
+                code, name, hist=hist, watch_rows=watch_rows if SEND_MEETING and not buy_display_only else None,
+            )
             if r:
                 results.append(r)
             if session == expected_session:

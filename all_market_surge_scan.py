@@ -11,6 +11,7 @@ import pandas as pd
 import requests
 import yfinance as yf
 
+from stocknote_market_status import refresh_market_restrictions, stock_code
 from stocknote_surge import (
     historical_market_order_events,
     load_jpx_universe,
@@ -152,6 +153,7 @@ def main():
         universe = universe.head(UNIVERSE_LIMIT).copy()
     if universe.empty:
         raise SystemExit("JPXの東証全市場銘柄を取得できませんでした")
+    restrictions = refresh_market_restrictions()
 
     snapshots = []
     backtest_events = []
@@ -173,7 +175,7 @@ def main():
                 failed += 1
                 continue
             snapshot = surge_snapshot(code, row["銘柄名"], row["市場"], row["業種"], history, now=scan_time)
-            if snapshot:
+            if snapshot and stock_code(code) not in restrictions:
                 snapshots.append(snapshot)
             backtest_events.extend(
                 historical_market_order_events(code, history, now=scan_time, early_events=early_events)
