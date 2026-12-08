@@ -60,6 +60,7 @@ from stocknote_short import (
     short_watch_reason,
 )
 from stocknote_daily_buy import render_daily_buy, render_daily_pullback
+from stocknote_trend_events import render_trend_event_candidates
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, load_rotation_history
 
@@ -108,6 +109,7 @@ decline_price_column = PRICE_LABELS[decline_price_label]
 
 render_daily_pullback()
 render_daily_buy()
+render_trend_event_candidates()
 
 st.markdown("## 📌 現在監視中の候補")
 stored_active_candidates = load_active()
