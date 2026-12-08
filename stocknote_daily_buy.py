@@ -144,14 +144,23 @@ def render_daily_buy():
     selected = None
     if rows:
         selected = _show_candidate_table(
-            [dict(row, status="買い") for row in rows],
-            [("status", "判定"), ("code", "コード"), ("name", "銘柄名"), ("price", "判定終値")],
+            [dict(row, status="買い", buy_reason=row.get("buy_reason", "旧判定・根拠未記録"),
+                  recent_low=row.get("recent_low"),
+                  recent_low_distance_pct=row.get("recent_low_distance_pct"),
+                  liquidity_note=row.get("liquidity_note", "未確認"),
+                  fundamental_status="未確認" if not row.get("fundamental_available") else "確認済み")
+             for row in rows],
+            [("status", "判定"), ("code", "コード"), ("name", "銘柄名"), ("price", "判定終値"),
+             ("buy_reason", "買いの根拠"), ("recent_low", "直近5日安値"),
+             ("recent_low_distance_pct", "安値までの下落率（%）"),
+             ("liquidity_note", "流動性"), ("fundamental_status", "業績・財務データ")],
             key=f"daily_buy_stocks_{session}",
         )
     elif checked == target:
         st.write("買い 0銘柄")
     else:
         st.info("取得できた銘柄の中では買い判定がありません。")
+    st.caption("直近安値は損失保証や損切り注文価格ではありません。寄付価格によって下落率は変わります。")
     st.caption(f"株価基準日 {session} ｜ 確定足を確認 {checked}/{target} 銘柄")
     if selected:
         from stocknote_candidate_chart import render_daily_chart

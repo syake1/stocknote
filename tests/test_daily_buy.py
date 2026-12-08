@@ -168,7 +168,7 @@ def test_display_only_scan_ignores_an_old_or_missing_bar_and_does_not_notify(tmp
     morning_scan.main(buy_display_only=True)
     assert tracking.load_daily_buy() == {
         "price_session": SESSION, "checked": 1, "target": 3,
-        "rows": [{"code": "2809", "name": BUY["name"], "price": BUY["price"]}],
+        "rows": [{"code": "2809", "name": BUY["name"], "price": BUY["price"], "fundamental_available": 0}],
     }
 
 

@@ -29,7 +29,7 @@ from stocknote_daily_buy import daily_pullback_snapshot, last_price_session, lat
 from stocknote_decline_counter import completed_daily_history
 from stocknote_market_status import load_market_restrictions, refresh_market_restrictions, stock_code
 from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy, save_daily_pullback
-from stocknote_technicals import baseline_pullback_zone, daily_trend_context
+from stocknote_technicals import baseline_pullback_zone, daily_trend_context, rsi14, buy_review_context
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, save_rotation_snapshot
 
@@ -45,7 +45,6 @@ TOP_N = int(os.getenv("STOCKNOTE_TOP_N", "5"))
 MIN_SCORE = float(os.getenv("STOCKNOTE_MIN_BUY_SCORE", "0"))
 ENTRY_RULE_VERSION = 5
 MIN_FUNDAMENTAL_SCORE = float(os.getenv("STOCKNOTE_MIN_FUNDAMENTAL_SCORE", "40"))
-FUNDAMENTAL_POOL = int(os.getenv("STOCKNOTE_FUNDAMENTAL_POOL", "20"))
 SHORT_TOP_N = int(os.getenv("STOCKNOTE_SHORT_TOP_N", "5"))
 SHORT_POOL = int(os.getenv("STOCKNOTE_SHORT_POOL", "12"))
 
@@ -124,14 +123,6 @@ def normalize_code(value):
     text = re.sub(r"\.0$", "", text)
     m = re.search(r"([0-9A-Z]{4})", text)
     return m.group(1) if m else ""
-
-
-def rsi14(close):
-    delta = close.diff()
-    gain = delta.clip(lower=0).rolling(14).mean()
-    loss = (-delta.clip(upper=0)).rolling(14).mean()
-    rs = gain / loss.replace(0, np.nan)
-    return (100 - 100 / (1 + rs)).fillna(50)
 
 
 def touched_ma75_recently(low, ma75, lookback=3):
@@ -292,7 +283,8 @@ def score_one(code, name, hist=None, *, watch_rows=None):
             "bb_buy_signal": True,
             "bb_lower_touched":bb_lower_touched,
             "ma75_distance_pct":ma75_distance_pct,
-            "ma75_slope":"flat_or_up","ma200_slope":"flat_or_up", **trend}
+            "ma75_slope":"flat_or_up","ma200_slope":"flat_or_up", **trend,
+            **buy_review_context(h)}
 
 
 def build_discord_message(rows, total, meeting_label=MEETING_LABEL, now=None):
@@ -304,6 +296,14 @@ def build_discord_message(rows, total, meeting_label=MEETING_LABEL, now=None):
         lines = [heading, f"買い：{len(rows)}銘柄"]
         for i, r in enumerate(rows, 1):
             lines.append(f"{i}. **買い {r['code']} {r['name']}** / 判定時株価 ¥{r['price']:,.0f}")
+            if r.get("buy_reason"):
+                lines.append(f"  根拠：{r['buy_reason']}")
+            if r.get("recent_low") is not None:
+                lines.append(f"  直近5日安値 ¥{r['recent_low']:,.1f} / 終値から {r['recent_low_distance_pct']:.1f}%下")
+            if r.get("liquidity_note"):
+                lines.append(f"  流動性：{r['liquidity_note']}")
+            if r.get("fundamental_available") == 0:
+                lines.append("  業績・財務データ未確認")
     else:
         lines = [heading, "買いなし（条件に合う銘柄はありません）"]
     return "\n".join(lines)
@@ -430,7 +430,7 @@ def update_rotation_ranking(market_score=50.0):
 def select_buy_candidates(results, fundamentals_by_code):
     ranked = sorted(results, key=lambda row: row["score"], reverse=True)
     judged = []
-    for row in ranked[:max(TOP_N, FUNDAMENTAL_POOL)]:
+    for row in ranked:
         code = row["code"]
         if code not in fundamentals_by_code:
             try:

@@ -77,7 +77,10 @@ def load_daily_buy():
 
 def save_daily_buy(price_session, candidates, checked, target):
     rows = [
-        {key: row[key] for key in ("code", "name", "price")}
+        {**{key: row[key] for key in ("code", "name", "price")},
+         **{key: row[key] for key in ("buy_reason", "recent_low", "recent_low_distance_pct",
+                                    "average_turnover_20d", "liquidity_note", "fundamental_available")
+            if key in row}}
         for row in candidates
         if row.get("bb_buy_signal") is True
     ]

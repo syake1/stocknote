@@ -41,6 +41,33 @@ def baseline_pullback_zone(
     )
 
 
+def buy_review_context(hist):
+    """Observed risk references; these are not stops or validated entry gates."""
+    frame = hist.copy(deep=False)
+    if isinstance(frame.columns, pd.MultiIndex):
+        frame = frame.copy()
+        frame.columns = frame.columns.get_level_values(0)
+    result = {"buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発"}
+    close = pd.to_numeric(frame["Close"], errors="coerce")
+    lows = pd.to_numeric(frame["Low"].tail(5), errors="coerce")
+    price = float(close.iloc[-1])
+    if len(lows) == 5 and np.isfinite(lows).all() and (lows > 0).all() and price > 0:
+        floor = float(lows.min())
+        if floor <= price:
+            result.update(recent_low=floor, recent_low_distance_pct=(1 - floor / price) * 100)
+    # Approximate turnover from daily closing prices, not actual traded value.
+    result["liquidity_note"] = "売買代金データ未確認"
+    if "Volume" in frame and len(frame) >= 20:
+        volumes = pd.to_numeric(frame["Volume"].tail(20), errors="coerce")
+        prices = close.tail(20)
+        if (np.isfinite(volumes).all() and (volumes >= 0).all()
+                and np.isfinite(prices).all() and (prices > 0).all()):
+            turnover = float((prices * volumes).mean())
+            result["average_turnover_20d"] = turnover
+            result["liquidity_note"] = f"20日平均概算売買代金 {turnover / 1e8:.2f}億円"
+    return result
+
+
 def daily_trend_context(hist):
     """Return the daily uptrend/pullback gate used by every buy decision."""
     if hist is None or hist.empty:
@@ -316,6 +343,7 @@ def calculate(code, name, hist):
     score += float(np.clip(((vr or 1)-0.8)*6, 0, 8))
     return {
         **(trend or {"buy_eligible": False}),
+        **buy_review_context(frame),
         "code": str(code), "name": name or str(code), "price": px,
         "rsi": rv, "bb_position": bb_pos,
         "bb_lower_touched": bb_lower_touched,
