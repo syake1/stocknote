@@ -28,6 +28,7 @@ from stocknote_short import (
 from stocknote_daily_buy import daily_pullback_snapshot, last_price_session, latest_confirmed_session
 from stocknote_decline_counter import completed_daily_history
 from stocknote_market_status import load_market_restrictions, refresh_market_restrictions, stock_code
+from stocknote_trend_events import save_trend_events, trend_event_snapshot
 from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy, save_daily_pullback
 from stocknote_technicals import baseline_pullback_zone, daily_trend_context, rsi14, buy_review_context
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
@@ -469,6 +470,8 @@ def main(*, buy_display_only=False):
     daily_checked = 0
     pullback_rows = []
     pullback_checked = 0
+    trend_rows = []
+    trend_checked = 0
     watch_rows = []
     short_technical = []
     for i, (code, name) in enumerate(items, 1):
@@ -481,6 +484,7 @@ def main(*, buy_display_only=False):
                 hist = completed_daily_history(hist, now=now)
                 if last_price_session(hist) != expected_session:
                     continue
+            confirmed = None
             try:
                 confirmed = hist if buy_display_only else completed_daily_history(hist, now=now)
                 pullback = daily_pullback_snapshot(confirmed, expected_session)
@@ -490,6 +494,15 @@ def main(*, buy_display_only=False):
                         pullback_rows.append(dict(pullback, code=code, name=name or code))
             except Exception as exc:
                 print(f"WARN pullback {code}: {exc}", file=sys.stderr)
+            if not buy_blocked:
+                try:
+                    trend_event = trend_event_snapshot(confirmed, expected_session)
+                    if trend_event is not None:
+                        trend_checked += 1
+                        if trend_event["ichimoku"] or trend_event["macd_event"]:
+                            trend_rows.append(dict(trend_event, code=code, name=name or code))
+                except Exception as exc:
+                    print(f"WARN trend event {code}: {exc}", file=sys.stderr)
             session = last_price_session(hist)
             r = None if buy_blocked else score_one(
                 code, name, hist=hist, watch_rows=watch_rows if SEND_MEETING and not buy_display_only else None,
@@ -512,6 +525,8 @@ def main(*, buy_display_only=False):
             print(f"WARN {code}: {exc}", file=sys.stderr)
     if pullback_checked and save_daily_pullback(expected_session, pullback_rows, pullback_checked, len(items)):
         print(f"Daily pullback: {expected_session} / {len(pullback_rows)} candidates / {pullback_checked}/{len(items)} checked")
+    if trend_checked and save_trend_events(expected_session, trend_rows, trend_checked, len(items)):
+        print(f"Daily trend events: {expected_session} / {len(trend_rows)} signals / {trend_checked}/{len(items)} checked")
     fundamentals_by_code = {}
     candidates = select_buy_candidates(results, fundamentals_by_code)
     if daily_checked:
