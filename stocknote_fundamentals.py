@@ -35,7 +35,7 @@ def _ttm_sum(frame, labels):
     return None
 
 
-def get_fundamentals(code):
+def get_fundamentals(code, *, include_annual_dividend=False):
     ticker = yf.Ticker(f"{code}.T")
     try:
         info = ticker.info or {}
@@ -49,12 +49,17 @@ def get_fundamentals(code):
     opm = _num(info.get("operatingMargins"))
     growth = _num(info.get("revenueGrowth"))
     dividend_yield = _num(info.get("dividendYield"))
+    annual_dividend = _num(info.get("trailingAnnualDividendRate"))
+    if annual_dividend is not None and annual_dividend < 0:
+        annual_dividend = None
     if dividend_yield is not None and dividend_yield > 1:
         dividend_yield /= 100
 
     for key, value in [("per", per), ("pbr", pbr), ("roe", roe), ("opm", opm), ("growth", growth), ("div", dividend_yield)]:
         if value is not None:
             sources[key] = "Yahoo Finance"
+    if annual_dividend is not None:
+        sources["annual_dividend"] = "Yahoo Finance"
 
     try:
         bs = ticker.balance_sheet
@@ -133,7 +138,9 @@ def get_fundamentals(code):
         roe = net_income / equity
         sources["roe"] = "純利益÷自己資本で計算"
 
-    if dividend_yield is None and current_price not in (None, 0):
+    need_yield = dividend_yield is None and current_price not in (None, 0)
+    need_annual = include_annual_dividend and annual_dividend is None
+    if need_yield or need_annual:
         try:
             dividends = ticker.dividends
             if dividends is not None and not dividends.empty:
@@ -142,11 +149,18 @@ def get_fundamentals(code):
                     now = pd.Timestamp.now(tz=idx.tz)
                 else:
                     now = pd.Timestamp.now()
-                cutoff = now - pd.Timedelta(days=370)
-                trailing = pd.to_numeric(dividends[dividends.index >= cutoff], errors="coerce").dropna().sum()
-                if trailing > 0:
-                    dividend_yield = float(trailing / current_price)
-                    sources["div"] = "直近約1年配当÷株価で計算"
+                if need_yield:
+                    cutoff = now - pd.Timedelta(days=370)
+                    trailing = pd.to_numeric(dividends[idx >= cutoff], errors="coerce").dropna().sum()
+                    if trailing > 0:
+                        dividend_yield = float(trailing / current_price)
+                        sources["div"] = "直近約1年配当÷株価で計算"
+                if need_annual:
+                    cutoff = now - pd.DateOffset(years=1)
+                    amounts = pd.to_numeric(dividends[(idx > cutoff) & (idx <= now)], errors="coerce").dropna()
+                    if not amounts.empty and amounts.sum() > 0:
+                        annual_dividend = float(amounts.sum())
+                        sources["annual_dividend"] = "Yahoo Financeの配当履歴から集計"
         except Exception:
             pass
 
@@ -199,6 +213,7 @@ def get_fundamentals(code):
         "opm": opm,
         "growth": growth,
         "div": dividend_yield,
+        "annual_dividend": annual_dividend,
         "available": available,
         "sources": sources,
     }

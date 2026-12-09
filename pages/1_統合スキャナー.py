@@ -11,12 +11,14 @@ import yfinance as yf
 
 import stocknote_candidate_view
 import stocknote_detail
+import stocknote_fundamentals
 import stocknote_tracking
 # Streamlit Cloud can keep helper modules cached across source deployments.
 importlib.reload(stocknote_candidate_view)
-if not hasattr(stocknote_detail, "render_fundamental_indicators"):
+if not hasattr(stocknote_detail, "render_fundamental_assessment"):
     importlib.reload(stocknote_detail)
-from stocknote_detail import render_extended_detail, render_fundamental_indicators
+    importlib.reload(stocknote_fundamentals)
+from stocknote_detail import render_extended_detail, render_fundamental_assessment
 if not hasattr(stocknote_tracking, "load_daily_pullback"):
     importlib.reload(stocknote_tracking)
 import stocknote_daily_buy
@@ -122,8 +124,8 @@ active_candidates = visible_candidates(stored_active_candidates)
 
 
 @st.cache_data(ttl=1800, show_spinner=False)
-def fundamental_employee(code):
-    return get_fundamentals(code)
+def fundamental_employee(code, *, include_annual_dividend=False):
+    return get_fundamentals(code, include_annual_dividend=include_annual_dividend)
 
 
 st.subheader("銘柄別ファンダメンタル")
@@ -141,8 +143,8 @@ if fundamental_names:
     )
     if fundamental_code:
         with st.spinner(f"{fundamental_code}の財務指標を取得中"):
-            fundamentals = fundamental_employee(fundamental_code)
-        render_fundamental_indicators(fundamentals)
+            fundamentals = fundamental_employee(fundamental_code, include_annual_dividend=True)
+        render_fundamental_assessment(fundamentals, code=fundamental_code)
 else:
     st.caption("登録・監視中の銘柄がありません。")
 

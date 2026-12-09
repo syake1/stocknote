@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import plotly.graph_objects as go
@@ -142,15 +145,45 @@ def financial_rows(f):
     return rows
 
 
-def render_fundamental_indicators(f):
+def render_fundamental_assessment(f, *, code):
     rows = financial_rows(f)
     available = sum(row["数値"] != "データなし" for row in rows)
+    score = _num(f.get("score")) if available else None
+    st.metric("ファンダメンタルスコア", f"{score:.1f} / 100" if score is not None else "評価なし")
     if available == 0:
         st.warning("財務指標を取得できませんでした。")
     else:
         st.caption(f"取得済み：{available}/{len(rows)}項目")
-    st.dataframe(pd.DataFrame(rows, columns=["指標", "数値", "取得元"]),
+        if f.get("comment"):
+            st.write(f"評価理由：{f['comment']}")
+    annual = _num(f.get("annual_dividend"))
+    rows.append({
+        "指標": "直近1年の配当（1株）",
+        "数値": fmt_num(annual, "円") if annual is not None else "データなし",
+        "判定": "実績・スコア対象外" if annual is not None else "判定しない",
+        "取得元": (f.get("sources") or {}).get("annual_dividend", "取得元なし"),
+    })
+    st.dataframe(pd.DataFrame(rows, columns=["指標", "数値", "判定", "取得元"]),
                  hide_index=True, width="stretch", height="content")
+    render_buyback_disclosure(code)
+
+
+def render_buyback_disclosure(code):
+    st.markdown("#### 自社株買い（会社開示）")
+    path = Path(__file__).parent / "data" / "buyback_disclosures.json"
+    try:
+        records = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        st.info("自社株買いの開示データを読めませんでした。")
+        return
+    record = records.get(code)
+    if record is None:
+        st.caption("この銘柄の取得期間は未確認です。自社株買いがないという意味ではありません。")
+        st.link_button("適時開示を見る", f"https://finance.yahoo.co.jp/quote/{code}.T/disclosure")
+        return
+    st.write(f"**公表された取得期間：{record['start']} ～ {record['end']}**")
+    st.caption(f"確認資料の開示日：{record['published']}。取得期間は実際の買い付けや継続を保証しません。")
+    st.link_button("会社の開示資料を見る", record["source"])
 
 
 def render_extended_detail(code, row, f, final_score):
