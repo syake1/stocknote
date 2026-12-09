@@ -78,19 +78,12 @@ def daily_pullback_snapshot(history, session):
 
 
 def _show_candidate_table(rows, labels, *, key):
-    import streamlit as st
+    from stocknote_stock_table import select_stock_in_table
 
-    from stocknote_candidate_view import selected_candidate
-
-    event = st.dataframe(
+    return select_stock_in_table(
         pd.DataFrame([{label: row[field] for field, label in labels} for row in rows]),
-        hide_index=True,
-        width="stretch",
         key=key,
-        on_select="rerun",
-        selection_mode="single-cell",
     )
-    return selected_candidate(rows, event.selection)
 
 
 def _unrestricted_rows(rows):

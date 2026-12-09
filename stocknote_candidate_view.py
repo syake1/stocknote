@@ -154,6 +154,7 @@ def selected_candidate(candidates, selection):
 
 def render_candidate_table(candidates, key="candidate_table"):
     from stocknote_daily_buy import latest_confirmed_session
+    from stocknote_stock_table import render_stock_chart_table
 
     session = latest_confirmed_session()
     codes = tuple(sorted({code for candidate in candidates if (code := candidate_code(candidate.get("code")))}))
@@ -161,16 +162,12 @@ def render_candidate_table(candidates, key="candidate_table"):
     if missing := len(codes) - len(prices):
         st.info(f"{session}の終値が未取得の{missing}銘柄は、終値と騰落を空欄で表示します。")
     st.caption(f"東証の確定終値：{session}。騰落は初回価格との比較で、監視状態は保存時点の判定です。")
-    event = st.dataframe(
+    render_stock_chart_table(
         pd.DataFrame([
             candidate_row(candidate, close=prices.get(candidate_code(candidate.get("code"))), session=session)
             for candidate in candidates
         ]),
-        hide_index=True,
-        width="stretch",
         key=key,
-        on_select="rerun",
-        selection_mode="single-cell",
         column_config={
             "コード": st.column_config.TextColumn(width=70),
             "銘柄名": st.column_config.TextColumn(width=165),
@@ -181,8 +178,4 @@ def render_candidate_table(candidates, key="candidate_table"):
             "上昇・下落（%）": st.column_config.TextColumn(width=110),
         },
     )
-    selected = selected_candidate(candidates, event.selection)
-    if selected:
-        from stocknote_candidate_chart import render_daily_chart
-        render_daily_chart(selected)
     return session, prices

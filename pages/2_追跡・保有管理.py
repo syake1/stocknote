@@ -14,6 +14,7 @@ import stocknote_candidate_view
 if not hasattr(stocknote_candidate_view, "load_market_restrictions"):
     importlib.reload(stocknote_candidate_view)
 from stocknote_candidate_view import render_candidate_table
+from stocknote_stock_table import render_stock_chart_table
 from stocknote_tracking import holding_performance, load_active, load_history
 
 st.set_page_config(page_title="Stocknote 追跡・保有管理", layout="wide")
@@ -124,7 +125,7 @@ with st.expander("📚 14日間の監視を終了した検証履歴"):
                 "最終状態": item.get("status"), "初回検出日時": item.get("first_seen_at"),
                 "監視終了日時": item.get("updated_at"),
             })
-        st.dataframe(pd.DataFrame(history_rows), hide_index=True, use_container_width=True)
+        render_stock_chart_table(history_rows, key="tracking_history_stocks")
     else:
         st.caption("監視終了済みの履歴はまだありません。")
 
@@ -405,7 +406,7 @@ if not open_df.empty:
     holdings_view = pd.DataFrame(rows)
     st.markdown("### 📊 保有銘柄の現在評価")
     st.caption("再スキャンのランキングとは別に、登録済み銘柄を現在データで直接再分析しています。")
-    st.dataframe(holdings_view, hide_index=True, use_container_width=True,
+    render_stock_chart_table(holdings_view, key="tracking_holdings_stocks",
                  column_config={
                      "現在の総合得点": st.column_config.NumberColumn(format="%.1f / 100"),
                      "テクニカル点": st.column_config.NumberColumn(format="%.1f"),
@@ -550,7 +551,7 @@ if not tracking_df.empty:
             '10日後%': return_pct(p10, r['signal_price'], r['side']), '現在値': current,
             '現在損益%': return_pct(current, r['signal_price'], r['side']), '出所': r['source']
         })
-    st.dataframe(pd.DataFrame(track_rows), hide_index=True, use_container_width=True)
+    render_stock_chart_table(track_rows, key="tracking_manual_stocks")
 else:
     st.info("まだ追跡候補はありません。統合スキャナーの上位候補から登録して使えます。")
 

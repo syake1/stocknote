@@ -11,6 +11,7 @@ import streamlit as st
 
 from analyzer import AnalysisResult, analyze_history, normalize_tickers
 from sbi_csv import merge_yahoo_dividends, parse_sbi_csv
+from stocknote_stock_table import render_stock_chart_table
 from yahoo_data import fetch_yahoo_history
 
 
@@ -331,11 +332,11 @@ for start in range(0, len(summary_display), 3):
             )
 
 with st.expander("銘柄別の詳しい集計"):
-    st.dataframe(
+    render_stock_chart_table(
         summary_display[
             ["ticker", "buy_day", "recovery_day", "recovery_rate", "events"]
         ],
-        hide_index=True,
+        key="ex_dividend_summary_stocks",
         column_config={
             "ticker": st.column_config.TextColumn("銘柄", pinned=True),
             "buy_day": st.column_config.TextColumn("追加買い参考日"),
@@ -436,7 +437,7 @@ display_events = events.copy()
 display_events["status"] = display_events["recovered"].map(
     {True: "回復", False: "未回復"}
 )
-st.dataframe(
+render_stock_chart_table(
     display_events[
         [
             "ticker",
@@ -453,7 +454,7 @@ st.dataframe(
             "status",
         ]
     ],
-    hide_index=True,
+    key="ex_dividend_event_stocks",
     column_config={
         "ticker": st.column_config.TextColumn("銘柄", pinned=True),
         "ex_date": st.column_config.DateColumn("権利落ち日", format="YYYY/MM/DD"),

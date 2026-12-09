@@ -7,6 +7,7 @@ import streamlit as st
 import yfinance as yf
 
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
+from stocknote_stock_table import render_stock_chart_table
 
 st.set_page_config(page_title="Stocknote 市場環境社員", layout="wide")
 st.title("🌍 Stocknote 市場環境社員")
@@ -351,10 +352,9 @@ if sector_rows:
             if "1日加速pt" not in ranked_df.columns:
                 ranked_df["1日加速pt"] = float("nan")
             ranked_df.insert(0, "順位", range(1, len(ranked_df) + 1))
-            st.dataframe(
+            render_stock_chart_table(
                 ranked_df[["順位", "初動段階", "業種・テーマ", "業種判定", "コード", "銘柄名", "扱い", "過熱判定", "5日線上抜け", "5日線乖離%", "1日加速pt", "循環点", "現在値", "1日%", "5日%", "20日%"]],
-                hide_index=True,
-                width="stretch",
+                key="market_rotation_rank_stocks",
                 column_config={
                     "循環点": st.column_config.NumberColumn(format="%.1f"),
                     "現在値": st.column_config.NumberColumn(format="¥%,.1f"),

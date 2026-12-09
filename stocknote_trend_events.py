@@ -72,7 +72,7 @@ def save_trend_events(session, rows, checked, target):
 def render_trend_event_candidates():
     import streamlit as st
 
-    from stocknote_candidate_view import selected_candidate
+    from stocknote_stock_table import render_stock_chart_table
 
     st.header("三役好転・MACD上昇", anchor="trend-events")
     session = latest_confirmed_session()
@@ -92,18 +92,12 @@ def render_trend_event_candidates():
     if not rows:
         st.info("確認できた銘柄に新たな成立はありません。")
         return
-    event = st.dataframe(
+    render_stock_chart_table(
         pd.DataFrame([{
             "コード": row["code"], "銘柄名": row["name"],
             "三役好転": "成立" if row["ichimoku"] else "",
             "MACD（12・26・9）": row["macd_event"],
             "判定終値": row["price"],
         } for row in rows]),
-        hide_index=True, width="stretch", key=f"trend_event_stocks_{session}",
-        on_select="rerun", selection_mode="single-cell",
+        key=f"trend_event_stocks_{session}",
     )
-    selected = selected_candidate(rows, event.selection)
-    if selected:
-        from stocknote_candidate_chart import render_daily_chart
-
-        render_daily_chart(selected, key="trend_event_selected_chart")

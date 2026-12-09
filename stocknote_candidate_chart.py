@@ -78,10 +78,11 @@ def render_daily_chart(candidate, *, key=None):
         with st.spinner("日足チャートを読み込んでいます…"):
             frame = load_daily_prices(code)
     except Exception:
-        st.info("日足の株価データを取得できませんでした。しばらくしてから銘柄を選び直してください。")
-        return
+        frame = pd.DataFrame()
     if frame.empty:
         st.info("この銘柄の日足データは現在取得できません。")
+        if code:
+            st.link_button("Yahoo!ファイナンスでチャートを開く", f"https://finance.yahoo.co.jp/quote/{code}.T/chart")
         return
     chart = go.Figure(
         data=[

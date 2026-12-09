@@ -10,10 +10,13 @@ import streamlit as st
 import yfinance as yf
 
 import stocknote_candidate_view
+import stocknote_detail
 import stocknote_tracking
-from stocknote_detail import render_extended_detail, render_fundamental_indicators
 # Streamlit Cloud can keep helper modules cached across source deployments.
 importlib.reload(stocknote_candidate_view)
+if not hasattr(stocknote_detail, "render_fundamental_indicators"):
+    importlib.reload(stocknote_detail)
+from stocknote_detail import render_extended_detail, render_fundamental_indicators
 if not hasattr(stocknote_tracking, "load_daily_pullback"):
     importlib.reload(stocknote_tracking)
 import stocknote_daily_buy
@@ -41,6 +44,7 @@ from stocknote_decline_counter import (
     summarize_strategy_trades,
 )
 from stocknote_fundamentals import get_fundamentals
+from stocknote_stock_table import select_stock_in_table
 from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_universe import delete_universe as delete_saved_universe
 from stocknote_universe import load_universe as load_saved_universe
@@ -192,7 +196,7 @@ if active_candidates:
             )
             from stocknote_candidate_chart import render_daily_chart
 
-            render_daily_chart(selected_active)
+            render_daily_chart(selected_active, key="active_candidate_detail_chart")
 else:
     st.info("現在保存されている監視銘柄はありません。")
 
@@ -203,7 +207,7 @@ with st.expander("📊 銘柄コードから日足チャートを開く", expand
     if chart_code_input.strip():
         chart_code = candidate_code(chart_code_input)
         if chart_code:
-            render_daily_chart({"code": chart_code})
+            render_daily_chart({"code": chart_code}, key="standalone_candidate_chart")
         else:
             st.warning("4文字の銘柄コードを入力してください。")
 
@@ -868,26 +872,6 @@ def price_chart(h, timeframe):
     return fig
 
 
-def stock_identity_from_row(row):
-    """Return a normalized stock code and name from any scanner table row."""
-    code = ""
-    for column in ("コード", "code", "銘柄"):
-        if column in row and not pd.isna(row.get(column)):
-            code = normalize_code(row.get(column))
-            if code:
-                break
-
-    name = ""
-    for column in ("銘柄名", "name"):
-        if column in row and not pd.isna(row.get(column)):
-            name = str(row.get(column)).strip()
-            if name:
-                break
-    if not name and "銘柄" in row and not pd.isna(row.get("銘柄")):
-        name = re.sub(rf"^\s*{re.escape(code)}\s*", "", str(row.get("銘柄"))).strip()
-    return code, name
-
-
 def render_selected_daily_chart(code, name, key):
     with st.container(border=True):
         st.markdown(f"#### {code} {name} 日足チャート")
@@ -895,6 +879,7 @@ def render_selected_daily_chart(code, name, key):
             h = detail_history(code, "日足")
         if h.empty or not all(column in h.columns for column in ("Open", "High", "Low", "Close")):
             st.warning("この銘柄のチャートデータを取得できませんでした。")
+            st.link_button("Yahoo!ファイナンスでチャートを開く", f"https://finance.yahoo.co.jp/quote/{code}.T/chart")
             return
         st.plotly_chart(
             price_chart(h.tail(TIMEFRAME_CONFIG["日足"]["bars"]), "日足"),
@@ -902,7 +887,6 @@ def render_selected_daily_chart(code, name, key):
             key=f"{key}_chart_{code}",
             config={"displayModeBar": False},
         )
-        st.caption("行の選択を外すとチャートを閉じられます。")
 
 
 def render_clickable_stock_table(
@@ -912,41 +896,10 @@ def render_clickable_stock_table(
     height=None,
     column_config=None,
     style_func=None,
-    show_chart=True,
 ):
-    """Render a stock table whose selected row opens its daily chart."""
-    table = pd.DataFrame(frame).reset_index(drop=True)
-    st.caption("👆 見たい銘柄の行をクリックすると、すぐ下に日足チャートが出ます。")
-    display_table = table.style.apply(style_func, axis=1) if style_func else table
-    dataframe_args = {
-        "hide_index": True,
-        "width": "stretch",
-        "key": key,
-        "on_select": "rerun",
-        "selection_mode": "single-row",
-    }
-    if height is not None:
-        dataframe_args["height"] = height
-    if column_config:
-        dataframe_args["column_config"] = column_config
-    event = st.dataframe(display_table, **dataframe_args)
-
-    selected_rows = event.selection.rows
-    if not selected_rows:
-        return None
-    try:
-        row_number = int(selected_rows[0])
-    except (TypeError, ValueError):
-        return None
-    if not 0 <= row_number < len(table):
-        return None
-    code, name = stock_identity_from_row(table.iloc[row_number])
-    if not code:
-        st.warning("選択した行の銘柄コードを読み取れませんでした。")
-        return None
-    if show_chart:
-        render_selected_daily_chart(code, name, key)
-    return code
+    stock = select_stock_in_table(frame, key=key, height=height, column_config=column_config, style_func=style_func)
+    if stock:
+        render_selected_daily_chart(stock["code"], stock["name"], key)
 
 
 def rsi_chart(h):
@@ -1603,10 +1556,14 @@ if st.session_state.scan_results is not None:
 
         with tab_meeting:
             st.write("上位候補をテクニカル・ファンダメンタル・市場環境の3社員で再評価します。")
+            if performed_scan:
+                st.session_state.pop("scanner_meeting_buy_rows", None)
             if st.button("👥 上位5銘柄をAI社員会議で再評価", use_container_width=True):
+                st.session_state.scanner_meeting_buy_rows = meeting_rows(buy, "buy", market_score)
+            if "scanner_meeting_buy_rows" in st.session_state:
                 st.markdown("#### 買い会議")
                 render_clickable_stock_table(
-                    meeting_rows(buy, "buy", market_score),
+                    st.session_state.scanner_meeting_buy_rows,
                     key="meeting_buy_stocks",
                 )
                 st.markdown("#### 空売り会議")
