@@ -1,8 +1,11 @@
 """Readable price changes shared by both monitored-candidate tables."""
 import math
 import re
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from zoneinfo import ZoneInfo
+
+import pandas as pd
+import streamlit as st
 
 from stocknote_market_status import load_market_restrictions, stock_code
 
@@ -15,10 +18,10 @@ def _number(value):
         return None
 
 
-def price_change(candidate):
-    """Compare the current per-share price with the first detection price."""
-    first = _number(candidate.get("first_price"))
-    current = _number(candidate.get("current_price"))
+def price_change(first, current):
+    """Compare the confirmed close with the first detection price."""
+    first = _number(first)
+    current = _number(current)
     if first is None or first <= 0 or current is None or current <= 0:
         return None, None
     difference = round(current - first, 6)
@@ -72,18 +75,71 @@ def visible_candidates(candidates):
     return [candidate for candidate in candidates if candidate_code(candidate.get("code"))]
 
 
-def candidate_row(candidate):
-    amount, percent = price_change(candidate)
+def confirmed_closes(frame, codes, session):
+    """Read only the unadjusted close of the exact requested Tokyo session."""
+    if frame is None or frame.empty or not isinstance(frame.index, pd.DatetimeIndex):
+        return {}
+    days = frame.index
+    if days.tz is not None:
+        days = days.tz_convert("Asia/Tokyo").tz_localize(None)
+    bars = frame.loc[days.normalize() == pd.Timestamp(session)]
+    if len(bars) != 1:
+        return {}
+
+    result = {}
+    for code in codes:
+        ticker = f"{code}.T"
+        if isinstance(bars.columns, pd.MultiIndex):
+            level = next((i for i in range(bars.columns.nlevels)
+                          if ticker in bars.columns.get_level_values(i)), None)
+            if level is None:
+                continue
+            values = bars.xs(ticker, level=level, axis=1)
+        elif len(codes) == 1:
+            values = bars
+        else:
+            continue
+        if "Close" in values:
+            close = _number(values["Close"].iloc[0])
+            if close is not None and close > 0:
+                result[code] = close
+    return result
+
+
+@st.cache_data(ttl=180, max_entries=32, show_spinner=False)
+def load_candidate_closes(codes, session):
+    import yfinance as yf
+
+    if not codes:
+        return {}
+    end = date.fromisoformat(session) + timedelta(days=1)
+    try:
+        frame = yf.download(
+            [f"{code}.T" for code in codes], start=session, end=end.isoformat(),
+            interval="1d", group_by="ticker", auto_adjust=False,
+            progress=False, threads=4, timeout=5,
+        )
+    except Exception:
+        return {}
+    return confirmed_closes(frame, codes, session)
+
+
+def candidate_row(candidate, *, close=None, session=None):
+    close = _number(close)
+    if close is None or close <= 0 or not session:
+        close = None
+    amount, percent = price_change(candidate.get("first_price"), close)
     return {
         "コード": candidate_code(candidate.get("code")),
         "銘柄名": candidate.get("name"),
         "状態": candidate_status(candidate),
-        "現在値": candidate.get("current_price"),
+        "確定終値（円）": close,
+        "終値の日付": session if close is not None else None,
         "値上がり・値下がり": signed_change(amount),
         "上昇・下落（%）": signed_change(percent, percent=True),
         "初回価格": candidate.get("first_price"),
         "初回検出日時": candidate.get("first_seen_at"),
-        "最終更新日時": candidate.get("updated_at"),
+        "監視状態の更新日時": candidate.get("updated_at"),
     }
 
 
@@ -97,12 +153,19 @@ def selected_candidate(candidates, selection):
 
 
 def render_candidate_table(candidates, key="candidate_table"):
-    import pandas as pd
-    import streamlit as st
+    from stocknote_daily_buy import latest_confirmed_session
 
-    st.caption("現在の監視状態と初回検出時からの値動きです。表の銘柄名・コードをクリックすると、すぐ下に日足チャートが出ます。")
+    session = latest_confirmed_session()
+    codes = tuple(sorted({code for candidate in candidates if (code := candidate_code(candidate.get("code")))}))
+    prices = load_candidate_closes(codes, session)
+    if missing := len(codes) - len(prices):
+        st.info(f"{session}の終値が未取得の{missing}銘柄は、終値と騰落を空欄で表示します。")
+    st.caption(f"東証の確定終値：{session}。騰落は初回価格との比較で、監視状態は保存時点の判定です。")
     event = st.dataframe(
-        pd.DataFrame([candidate_row(candidate) for candidate in candidates]),
+        pd.DataFrame([
+            candidate_row(candidate, close=prices.get(candidate_code(candidate.get("code"))), session=session)
+            for candidate in candidates
+        ]),
         hide_index=True,
         width="stretch",
         key=key,
@@ -112,6 +175,8 @@ def render_candidate_table(candidates, key="candidate_table"):
             "コード": st.column_config.TextColumn(width=70),
             "銘柄名": st.column_config.TextColumn(width=165),
             "状態": st.column_config.TextColumn(width=145),
+            "確定終値（円）": st.column_config.NumberColumn(width=110),
+            "終値の日付": st.column_config.TextColumn(width=105),
             "値上がり・値下がり": st.column_config.TextColumn(width=120),
             "上昇・下落（%）": st.column_config.TextColumn(width=110),
         },

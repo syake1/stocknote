@@ -1,9 +1,16 @@
 from datetime import date
+
+import pandas as pd
+from streamlit.testing.v1 import AppTest
+
+import stocknote_daily_buy
 from stocknote_candidate_view import (
     candidate_code,
     candidate_day,
     candidate_row,
     candidate_status,
+    confirmed_closes,
+    load_candidate_closes,
     price_change,
     selected_candidate,
     signed_change,
@@ -11,15 +18,23 @@ from stocknote_candidate_view import (
 )
 
 
+SESSION = "2026-12-09"
+ODAKYU = {"code": "9007", "name": "小田急電鉄", "first_price": 1772, "current_price": 1752,
+          "updated_at": "2026-12-07T13:49:32+09:00"}
+
+
 def test_price_changes_use_detection_price_and_preserve_decimal_yen():
-    row = candidate_row({"code": "1234", "first_price": 1000, "current_price": 1052.5, "return_pct": 999})
-    assert row["値上がり・値下がり"] == "+52.5円"
-    assert row["上昇・下落（%）"] == "+5.25%"
-    assert "騰落率%" not in row and "BB位置σ" not in row
+    row = candidate_row(ODAKYU, close=1774.5, session=SESSION)
+    assert row["確定終値（円）"] == 1774.5
+    assert row["終値の日付"] == SESSION
+    assert row["値上がり・値下がり"] == "+2.5円"
+    assert row["上昇・下落（%）"] == "+0.14%"
+    assert row["監視状態の更新日時"] == ODAKYU["updated_at"]
+    assert "現在値" not in row
 
 
 def test_falling_and_unchanged_prices():
-    amount, percent = price_change({"first_price": 200, "current_price": 190})
+    amount, percent = price_change(200, 190)
     assert signed_change(amount) == "-10円"
     assert signed_change(percent, percent=True) == "-5.00%"
     assert signed_change(0) == "0円"
@@ -28,9 +43,69 @@ def test_falling_and_unchanged_prices():
 
 def test_missing_or_invalid_prices_are_not_reported_as_zero():
     for first, current in [(None, 100), (0, 100), (100, None), (100, float("nan")), (100, -1)]:
-        row = candidate_row({"first_price": first, "current_price": current})
+        row = candidate_row({"first_price": first}, close=current, session=SESSION)
         assert row["値上がり・値下がり"] == "—"
         assert row["上昇・下落（%）"] == "—"
+
+
+def test_fetch_failure_does_not_relabel_saved_price_as_latest(monkeypatch):
+    import yfinance as yf
+
+    def offline(*args, **kwargs):
+        raise TimeoutError
+
+    monkeypatch.setattr(yf, "download", offline)
+    load_candidate_closes.clear()
+    try:
+        assert load_candidate_closes(("9007",), SESSION) == {}
+    finally:
+        load_candidate_closes.clear()
+    row = candidate_row(ODAKYU, session=SESSION)
+    assert row["確定終値（円）"] is None
+    assert row["終値の日付"] is None
+    assert row["値上がり・値下がり"] == "—"
+
+
+def test_exact_session_excludes_older_and_incomplete_bars():
+    frame = pd.DataFrame({"Close": [1756.5, 1739, 1774.5], "Adj Close": [1745, 1730, 1760]},
+                         index=pd.date_range("2026-12-07", periods=3, tz="Asia/Tokyo"))
+    prior_session = stocknote_daily_buy.latest_confirmed_session("2026-12-09 14:00+09:00")
+    assert confirmed_closes(frame, ("9007",), prior_session) == {"9007": 1739.0}
+    assert confirmed_closes(frame.iloc[:-1], ("9007",), SESSION) == {}
+    assert confirmed_closes(frame, ("9007",), SESSION) == {"9007": 1774.5}
+
+
+def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeypatch):
+    import yfinance as yf
+
+    columns = pd.MultiIndex.from_tuples([("9007.T", "Close"), ("8331.T", "Close")])
+    prices = pd.DataFrame([[1774.5, float("nan")]], columns=columns, index=pd.to_datetime([SESSION]))
+    calls = []
+
+    def download(tickers, **kwargs):
+        calls.append((tickers, kwargs))
+        return prices
+
+    monkeypatch.setattr(yf, "download", download)
+    monkeypatch.setattr(stocknote_daily_buy, "latest_confirmed_session", lambda: SESSION)
+    load_candidate_closes.clear()
+    try:
+        app = AppTest.from_string(
+            'from stocknote_candidate_view import render_candidate_table\n'
+            f'render_candidate_table([{ODAKYU!r}, {{"code": "8331", "current_price": 2399.5}}])'
+        ).run()
+        assert not app.exception
+        (tickers, options), = calls
+        assert tickers == ["8331.T", "9007.T"]
+        assert options["start"] == SESSION and options["end"] == "2026-12-10"
+        assert options["interval"] == "1d" and not options["auto_adjust"]
+        first, second = app.dataframe[0].value.to_dict("records")
+        assert first["確定終値（円）"] == 1774.5
+        assert first["終値の日付"] == SESSION
+        assert pd.isna(second["確定終値（円）"])
+        assert "終値が未取得の1銘柄" in app.info[0].value
+    finally:
+        load_candidate_closes.clear()
 
 
 def test_codes_are_plain_text_and_support_alphanumeric_tickers():
