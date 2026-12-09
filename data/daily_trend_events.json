@@ -1,0 +1,189 @@
+{
+  "price_session": "2026-12-08",
+  "checked": 776,
+  "target": 786,
+  "rows": [
+    {
+      "price": 1197.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "1720",
+      "name": "東急建設"
+    },
+    {
+      "price": 4060.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "1950",
+      "name": "日本電設工業"
+    },
+    {
+      "price": 5910.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2384",
+      "name": "ＳＢＳ　ＨＬＤＧ"
+    },
+    {
+      "price": 779.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2492",
+      "name": "インフォマート"
+    },
+    {
+      "price": 3130.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3393",
+      "name": "スターティアＨＬＤＧ"
+    },
+    {
+      "price": 537.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "3632",
+      "name": "グリーＨＬＤＧ"
+    },
+    {
+      "price": 851.2999877929688,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3861",
+      "name": "王子ＨＬＤＧ"
+    },
+    {
+      "price": 480.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4293",
+      "name": "セプテーニＨＬＤＧ"
+    },
+    {
+      "price": 668.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4375",
+      "name": "セーフィー"
+    },
+    {
+      "price": 7391.0,
+      "ichimoku": true,
+      "macd_event": "0ライン上でGC",
+      "code": "5101",
+      "name": "横浜ゴム"
+    },
+    {
+      "price": 2687.0,
+      "ichimoku": false,
+      "macd_event": "GC・0ライン同日上抜け",
+      "code": "5136",
+      "name": "ｔｒｉｐｌａ"
+    },
+    {
+      "price": 4345.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "5192",
+      "name": "三ツ星ベルト"
+    },
+    {
+      "price": 2406.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6113",
+      "name": "アマダ"
+    },
+    {
+      "price": 1871.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6294",
+      "name": "オカダアイヨン"
+    },
+    {
+      "price": 2439.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6332",
+      "name": "月島ＨＬＤＧ"
+    },
+    {
+      "price": 5559.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6501",
+      "name": "日立製作所"
+    },
+    {
+      "price": 1860.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6653",
+      "name": "正興電機製作所"
+    },
+    {
+      "price": 2795.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6718",
+      "name": "アイホン"
+    },
+    {
+      "price": 1062.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6863",
+      "name": "ニレコ"
+    },
+    {
+      "price": 7310.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6941",
+      "name": "山一電機"
+    },
+    {
+      "price": 2169.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7259",
+      "name": "アイシン"
+    },
+    {
+      "price": 3505.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7931",
+      "name": "未来工業"
+    },
+    {
+      "price": 4049.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "8129",
+      "name": "東邦ＨＬＤＧ"
+    },
+    {
+      "price": 3210.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "9107",
+      "name": "川崎汽船"
+    },
+    {
+      "price": 1660.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9216",
+      "name": "ビーウィズ"
+    },
+    {
+      "price": 2797.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "9729",
+      "name": "トーカイ"
+    }
+  ]
+}
