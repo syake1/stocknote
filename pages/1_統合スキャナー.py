@@ -11,7 +11,7 @@ import yfinance as yf
 
 import stocknote_candidate_view
 import stocknote_tracking
-from stocknote_detail import render_extended_detail
+from stocknote_detail import render_extended_detail, render_fundamental_indicators
 # Streamlit Cloud can keep helper modules cached across source deployments.
 importlib.reload(stocknote_candidate_view)
 if not hasattr(stocknote_tracking, "load_daily_pullback"):
@@ -20,6 +20,7 @@ import stocknote_daily_buy
 if not hasattr(stocknote_daily_buy, "load_market_restrictions"):
     importlib.reload(stocknote_daily_buy)
 from stocknote_candidate_view import (
+    candidate_code,
     candidate_status,
     price_change,
     render_candidate_table,
@@ -66,7 +67,7 @@ from stocknote_rotation_history import analyze_rotation_patterns, load_rotation_
 
 st.set_page_config(page_title="Stocknote 統合スキャナー", layout="wide")
 st.title("🧭 Stocknote 統合スキャナー")
-st.caption("保存したSBI CSVを母集団に、テクニカル・ファンダメンタル・市場環境を合わせて候補を評価します。")
+st.caption("対象は登録したSBI CSVの銘柄です。市場環境は参考表示です。")
 st.success(f"✅ 買い候補は{SELECTION_BASELINE_DATE.replace('-', '/')}基準：75日線付近の押し目＋反転確認")
 
 SCANNER_RULE_VERSION = 7
@@ -107,20 +108,52 @@ with st.sidebar:
 
 decline_price_column = PRICE_LABELS[decline_price_label]
 
+if "universe" not in st.session_state:
+    saved, meta = load_saved_universe()
+    st.session_state.universe = saved
+    st.session_state.saved_meta = meta
+
+stored_active_candidates = load_active()
+active_candidates = visible_candidates(stored_active_candidates)
+
+
+@st.cache_data(ttl=1800, show_spinner=False)
+def fundamental_employee(code):
+    return get_fundamentals(code)
+
+
+st.subheader("銘柄別ファンダメンタル")
+fundamental_names = {candidate_code(row.get("code")): row.get("name") for row in active_candidates}
+if st.session_state.universe is not None:
+    fundamental_names.update(
+        (code, name) for raw, name in st.session_state.universe[["コード", "銘柄名"]].itertuples(index=False)
+        if (code := candidate_code(raw))
+    )
+if fundamental_names:
+    fundamental_code = st.selectbox(
+        "財務指標を見る銘柄", sorted(fundamental_names), index=None,
+        format_func=lambda code: f"{code} {fundamental_names[code] or ''}",
+        placeholder="銘柄コード・銘柄名で検索", key="scanner_fundamental_code",
+    )
+    if fundamental_code:
+        with st.spinner(f"{fundamental_code}の財務指標を取得中"):
+            fundamentals = fundamental_employee(fundamental_code)
+        render_fundamental_indicators(fundamentals)
+else:
+    st.caption("登録・監視中の銘柄がありません。")
+
 render_daily_pullback()
 render_daily_buy()
 render_trend_event_candidates()
 
 st.markdown("## 📌 現在監視中の候補")
-stored_active_candidates = load_active()
-active_candidates = visible_candidates(stored_active_candidates)
 if active_candidates:
     st.success(f"保存中の監視銘柄を{len(active_candidates)}銘柄表示しています。")
-    render_candidate_table(active_candidates, key="scanner_candidates")
+    price_session, confirmed_prices = render_candidate_table(active_candidates, key="scanner_candidates")
 
     # st.dataframeの行はスマホでは押しても詳細表示にならないため、
     # 明示的な選択欄を用意する。
-    active_by_code = {str(r.get("code")): r for r in active_candidates if r.get("code")}
+    active_by_code = {candidate_code(r.get("code")): r for r in active_candidates}
     if active_by_code:
         selected_active_code = st.selectbox(
             "👇 監視中の銘柄を選んで詳細を見る",
@@ -138,12 +171,12 @@ if active_candidates:
                 f"{selected_active.get('name') or ''}"
             )
             a1, a2, a3, a4 = st.columns(4)
-            price = selected_active.get("current_price")
+            price = confirmed_prices.get(selected_active_code)
             score = selected_active.get("score")
             rsi = selected_active.get("rsi")
             bb_position = selected_active.get("bb_position")
-            amount_change, percent_change = price_change(selected_active)
-            a1.metric("現在値", f"¥{price:,.0f}" if isinstance(price, (int, float)) else "—")
+            amount_change, percent_change = price_change(selected_active.get("first_price"), price)
+            a1.metric(f"確定終値（{price_session[5:]}）", f"¥{price:,.2f}".rstrip("0").rstrip(".") if price is not None else "—")
             a2.metric("逆張りスコア", f"{score:.1f}/100" if isinstance(score, (int, float)) else "—")
             a3.metric("RSI14", f"{rsi:.1f}" if isinstance(rsi, (int, float)) else "—")
             a4.metric("初回からの値上がり・値下がり", signed_change(amount_change), signed_change(percent_change, percent=True) if percent_change is not None else None)
@@ -165,7 +198,6 @@ else:
 
 with st.expander("📊 銘柄コードから日足チャートを開く", expanded=not active_candidates):
     from stocknote_candidate_chart import render_daily_chart
-    from stocknote_candidate_view import candidate_code
 
     chart_code_input = st.text_input("銘柄コード", placeholder="例：7203", key="standalone_daily_chart")
     if chart_code_input.strip():
@@ -589,11 +621,6 @@ def scan_items(
             except Exception as exc:
                 results.append({"コード": code, "銘柄名": name or code, "error": f"分析エラー: {exc}"})
     return results
-
-
-@st.cache_data(ttl=1800, show_spinner=False)
-def fundamental_employee(code):
-    return get_fundamentals(code)
 
 
 @st.cache_data(ttl=600, show_spinner=False)
@@ -1035,11 +1062,6 @@ decline_setting_signature = (
 if st.session_state.get("decline_setting_signature") != decline_setting_signature:
     st.session_state.scan_results = None
     st.session_state.decline_setting_signature = decline_setting_signature
-if "universe" not in st.session_state:
-    saved, meta = load_saved_universe()
-    st.session_state.universe = saved
-    st.session_state.saved_meta = meta
-
 st.markdown("## 📁 SBI CSV母集団")
 saved_meta = st.session_state.get("saved_meta") or {}
 if st.session_state.universe is not None and not st.session_state.universe.empty:

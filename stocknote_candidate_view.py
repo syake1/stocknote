@@ -185,3 +185,4 @@ def render_candidate_table(candidates, key="candidate_table"):
     if selected:
         from stocknote_candidate_chart import render_daily_chart
         render_daily_chart(selected)
+    return session, prices

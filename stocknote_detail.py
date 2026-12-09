@@ -131,15 +131,26 @@ def financial_rows(f):
     ]
     rows = []
     for label, key, formatter, judge in specs:
-        value = f.get(key)
+        value = _num(f.get(key))
         rows.append({
             "指標": label,
             "数値": formatter(value) if value is not None else "データなし",
             "判定": judge(float(value)) if value is not None else "判定しない",
             "意味": FINANCIAL_GUIDE[label],
-            "取得元": f.get("sources", {}).get(key, "取得元なし"),
+            "取得元": (f.get("sources") or {}).get(key, "取得元なし"),
         })
     return rows
+
+
+def render_fundamental_indicators(f):
+    rows = financial_rows(f)
+    available = sum(row["数値"] != "データなし" for row in rows)
+    if available == 0:
+        st.warning("財務指標を取得できませんでした。")
+    else:
+        st.caption(f"取得済み：{available}/{len(rows)}項目")
+    st.dataframe(pd.DataFrame(rows, columns=["指標", "数値", "取得元"]),
+                 hide_index=True, width="stretch", height="content")
 
 
 def render_extended_detail(code, row, f, final_score):
