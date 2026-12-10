@@ -48,6 +48,7 @@ ENTRY_RULE_VERSION = 5
 MIN_FUNDAMENTAL_SCORE = float(os.getenv("STOCKNOTE_MIN_FUNDAMENTAL_SCORE", "40"))
 SHORT_TOP_N = int(os.getenv("STOCKNOTE_SHORT_TOP_N", "5"))
 SHORT_POOL = int(os.getenv("STOCKNOTE_SHORT_POOL", "12"))
+DAILY_HISTORY_BATCH_SIZE = 50
 
 
 def _meeting_key(label=MEETING_LABEL, now=None):
@@ -162,6 +163,44 @@ def download_daily_history(code):
         f"{code}.T", period="14mo", interval="1d", auto_adjust=False,
         progress=False, threads=False,
     )
+
+
+def iter_daily_histories(items):
+    if len(items) < DAILY_HISTORY_BATCH_SIZE:
+        for code, name in items:
+            try:
+                hist = download_daily_history(code)
+            except Exception as exc:
+                print(f"WARN {code}: {exc}", file=sys.stderr)
+                hist = pd.DataFrame()
+            yield code, name, hist
+        return
+
+    for start in range(0, len(items), DAILY_HISTORY_BATCH_SIZE):
+        batch = items[start:start + DAILY_HISTORY_BATCH_SIZE]
+        symbols = [f"{code}.T" for code, _ in batch]
+        try:
+            frames = yf.download(
+                symbols, period="14mo", interval="1d", group_by="ticker",
+                auto_adjust=False, progress=False, threads=8, timeout=12,
+            )
+        except Exception as exc:
+            print(f"WARN daily history batch {start + 1}-{start + len(batch)}: {exc}", file=sys.stderr)
+            frames = pd.DataFrame()
+        if frames is None:
+            frames = pd.DataFrame()
+        ticker_level = None
+        if isinstance(frames.columns, pd.MultiIndex):
+            ticker_level = next((level for level in range(frames.columns.nlevels)
+                                 if any(symbol in frames.columns.get_level_values(level) for symbol in symbols)), None)
+        for (code, name), symbol in zip(batch, symbols):
+            if ticker_level is not None and symbol in frames.columns.get_level_values(ticker_level):
+                hist = frames.xs(symbol, axis=1, level=ticker_level).dropna(how="all")
+            elif len(batch) == 1 and not isinstance(frames.columns, pd.MultiIndex):
+                hist = frames.dropna(how="all")
+            else:
+                hist = pd.DataFrame()
+            yield code, name, hist
 
 
 def score_one(code, name, hist=None, *, watch_rows=None):
@@ -474,11 +513,10 @@ def main(*, buy_display_only=False):
     trend_checked = 0
     watch_rows = []
     short_technical = []
-    for i, (code, name) in enumerate(items, 1):
+    for i, (code, name, hist) in enumerate(iter_daily_histories(items), 1):
         if i % 25 == 0:
             print(f"scanning {i}/{len(items)}", flush=True)
         try:
-            hist = download_daily_history(code)
             buy_blocked = stock_code(code) in restrictions
             if buy_display_only:
                 hist = completed_daily_history(hist, now=now)

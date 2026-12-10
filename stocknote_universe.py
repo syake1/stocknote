@@ -6,8 +6,10 @@ from pathlib import Path
 import pandas as pd
 
 DATA_DIR = os.getenv("STOCKNOTE_DATA_DIR", "data")
-UNIVERSE_PATH = os.path.join(DATA_DIR, "saved_universe.csv")
-META_PATH = os.path.join(DATA_DIR, "saved_universe_meta.json")
+# Keep browser uploads separate from the versioned input to the scheduled scan.
+UNIVERSE_STORAGE_VERSION = 2
+UNIVERSE_PATH = os.path.join(DATA_DIR, "registered_universe.csv")
+META_PATH = os.path.join(DATA_DIR, "registered_universe_meta.json")
 JPX_UNIVERSE_COUNT = 3689
 JPX_UNIVERSE_PATH = Path(__file__).resolve().parent / "data" / "東証全33業種_一括.csv"
 JPX_COLUMNS = ["コード", "銘柄名"]

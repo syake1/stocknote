@@ -50,9 +50,9 @@ from stocknote_fundamentals import get_fundamentals
 from stocknote_brand import PAGE_ICON
 from stocknote_stock_table import select_stock_in_table
 from stocknote_market_status import load_market_restrictions, stock_code
-if not hasattr(stocknote_universe, "load_jpx_universe"):
+if not hasattr(stocknote_universe, "UNIVERSE_STORAGE_VERSION"):
     importlib.reload(stocknote_universe)
-from stocknote_universe import JPX_UNIVERSE_COUNT, load_jpx_universe, matches_jpx_universe
+from stocknote_universe import JPX_UNIVERSE_COUNT, UNIVERSE_STORAGE_VERSION, load_jpx_universe, matches_jpx_universe
 from stocknote_universe import delete_universe as delete_saved_universe
 from stocknote_universe import load_universe as load_saved_universe
 from stocknote_universe import save_universe as save_saved_universe
@@ -78,7 +78,7 @@ from stocknote_rotation_history import analyze_rotation_patterns, load_rotation_
 
 st.set_page_config(page_title="Stocknote 統合スキャナー", page_icon=PAGE_ICON, layout="wide")
 st.title("🧭 Stocknote 統合スキャナー")
-st.caption("対象は登録したSBI CSVの銘柄です。市場環境は参考表示です。")
+st.caption("分析対象は東証全33業種、または登録したCSVの銘柄です。市場環境は参考表示です。")
 st.success(f"✅ 買い候補は{SELECTION_BASELINE_DATE.replace('-', '/')}基準：75日線付近の押し目＋反転確認")
 
 SCANNER_RULE_VERSION = 7
@@ -119,10 +119,13 @@ with st.sidebar:
 
 decline_price_column = PRICE_LABELS[decline_price_label]
 
-if "universe" not in st.session_state:
+if st.session_state.get("universe_storage_version") != UNIVERSE_STORAGE_VERSION:
     saved, meta = load_saved_universe()
     st.session_state.universe = saved
     st.session_state.saved_meta = meta
+    st.session_state.universe_storage_version = UNIVERSE_STORAGE_VERSION
+    st.session_state.scan_results = None
+    st.session_state.pop("use_jpx_universe", None)
 
 
 def sync_universe_link():
@@ -133,7 +136,8 @@ def sync_universe_link():
 
 
 if "use_jpx_universe" not in st.session_state:
-    st.session_state.use_jpx_universe = st.query_params.get("universe") == "jpx"
+    saved = st.session_state.universe
+    st.session_state.use_jpx_universe = st.query_params.get("universe") == "jpx" or saved is None or saved.empty
 use_jpx_universe = st.toggle(
     f"手動分析に東証全33業種を使う（{JPX_UNIVERSE_COUNT:,}銘柄）",
     key="use_jpx_universe", on_change=sync_universe_link,
