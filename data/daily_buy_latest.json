@@ -1,6 +1,18 @@
 {
   "price_session": "2026-12-10",
-  "checked": 785,
-  "target": 786,
-  "rows": []
+  "checked": 3688,
+  "target": 3689,
+  "rows": [
+    {
+      "code": "3048",
+      "name": "ビックカメラ",
+      "price": 1738.5,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 1714.0,
+      "recent_low_distance_pct": 1.409260857060679,
+      "average_turnover_20d": 854097577.5,
+      "liquidity_note": "20日平均概算売買代金 8.54億円",
+      "fundamental_available": 7
+    }
+  ]
 }
