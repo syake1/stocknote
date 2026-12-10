@@ -6,10 +6,11 @@ import pandas as pd
 import streamlit as st
 import yfinance as yf
 
+from stocknote_brand import PAGE_ICON
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_stock_table import render_stock_chart_table
 
-st.set_page_config(page_title="Stocknote 市場環境社員", layout="wide")
+st.set_page_config(page_title="Stocknote 市場環境社員", page_icon=PAGE_ICON, layout="wide")
 st.title("🌍 Stocknote 市場環境社員")
 st.caption("世界の株価指数・日経先物・半導体・原油・為替・金利・商品をまとめて確認し、日本株への追い風／逆風を判定します。")
 

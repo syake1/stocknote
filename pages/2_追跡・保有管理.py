@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 import yfinance as yf
 
+from stocknote_brand import PAGE_ICON
 from stocknote_holding_analysis import analyze_holding, market_score
 from stocknote_market_status import load_market_restrictions, stock_code
 import stocknote_candidate_view
@@ -17,7 +18,7 @@ from stocknote_candidate_view import render_candidate_table
 from stocknote_stock_table import render_stock_chart_table
 from stocknote_tracking import holding_performance, load_active, load_history
 
-st.set_page_config(page_title="Stocknote 追跡・保有管理", layout="wide")
+st.set_page_config(page_title="Stocknote 追跡・保有管理", page_icon=PAGE_ICON, layout="wide")
 st.title("📌 Stocknote 追跡・保有管理")
 st.caption("候補の経過追跡・実保有株・現在資金・損益をStocknote内で一括管理します。固定300万円は使いません。")
 

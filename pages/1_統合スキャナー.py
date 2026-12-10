@@ -46,6 +46,7 @@ from stocknote_decline_counter import (
     summarize_strategy_trades,
 )
 from stocknote_fundamentals import get_fundamentals
+from stocknote_brand import PAGE_ICON
 from stocknote_stock_table import select_stock_in_table
 from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_universe import delete_universe as delete_saved_universe
@@ -71,7 +72,7 @@ from stocknote_trend_events import render_trend_event_candidates
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, load_rotation_history
 
-st.set_page_config(page_title="Stocknote 統合スキャナー", layout="wide")
+st.set_page_config(page_title="Stocknote 統合スキャナー", page_icon=PAGE_ICON, layout="wide")
 st.title("🧭 Stocknote 統合スキャナー")
 st.caption("対象は登録したSBI CSVの銘柄です。市場環境は参考表示です。")
 st.success(f"✅ 買い候補は{SELECTION_BASELINE_DATE.replace('-', '/')}基準：75日線付近の押し目＋反転確認")

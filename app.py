@@ -11,13 +11,14 @@ import streamlit as st
 
 from analyzer import AnalysisResult, analyze_history, normalize_tickers
 from sbi_csv import merge_yahoo_dividends, parse_sbi_csv
+from stocknote_brand import PAGE_ICON
 from stocknote_stock_table import render_stock_chart_table
 from yahoo_data import fetch_yahoo_history
 
 
 st.set_page_config(
     page_title="日本株 権利落ち回復リサーチ",
-    page_icon=":material/candlestick_chart:",
+    page_icon=PAGE_ICON,
     layout="wide",
 )
 

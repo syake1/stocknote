@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Stocknote">
+  <rect width="512" height="512" fill="#10212c"/>
+  <g stroke-linecap="round" stroke-width="22">
+    <path d="M136 256v143" stroke="#65d5ca"/>
+    <path d="M256 185v143" stroke="#e7f1f0"/>
+    <path d="M376 113v143" stroke="#ffcd69"/>
+  </g>
+  <rect x="98" y="277" width="76" height="99" rx="15" fill="#65d5ca"/>
+  <rect x="218" y="206" width="76" height="99" rx="15" fill="#e7f1f0"/>
+  <rect x="338" y="134" width="76" height="99" rx="15" fill="#ffcd69"/>
+</svg>
