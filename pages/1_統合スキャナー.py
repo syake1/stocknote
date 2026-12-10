@@ -13,6 +13,7 @@ import stocknote_candidate_view
 import stocknote_detail
 import stocknote_fundamentals
 import stocknote_tracking
+import stocknote_universe
 # Streamlit Cloud can keep helper modules cached across source deployments.
 importlib.reload(stocknote_candidate_view)
 if not hasattr(stocknote_detail, "render_fundamental_assessment"):
@@ -49,6 +50,9 @@ from stocknote_fundamentals import get_fundamentals
 from stocknote_brand import PAGE_ICON
 from stocknote_stock_table import select_stock_in_table
 from stocknote_market_status import load_market_restrictions, stock_code
+if not hasattr(stocknote_universe, "load_jpx_universe"):
+    importlib.reload(stocknote_universe)
+from stocknote_universe import JPX_UNIVERSE_COUNT, load_jpx_universe, matches_jpx_universe
 from stocknote_universe import delete_universe as delete_saved_universe
 from stocknote_universe import load_universe as load_saved_universe
 from stocknote_universe import save_universe as save_saved_universe
@@ -120,6 +124,30 @@ if "universe" not in st.session_state:
     st.session_state.universe = saved
     st.session_state.saved_meta = meta
 
+
+def sync_universe_link():
+    if st.session_state.use_jpx_universe:
+        st.query_params["universe"] = "jpx"
+    elif "universe" in st.query_params:
+        del st.query_params["universe"]
+
+
+if "use_jpx_universe" not in st.session_state:
+    st.session_state.use_jpx_universe = st.query_params.get("universe") == "jpx"
+use_jpx_universe = st.toggle(
+    f"手動分析に東証全33業種を使う（{JPX_UNIVERSE_COUNT:,}銘柄）",
+    key="use_jpx_universe", on_change=sync_universe_link,
+)
+analysis_universe = st.session_state.universe
+if use_jpx_universe:
+    try:
+        analysis_universe = load_jpx_universe()
+    except (OSError, ValueError):
+        analysis_universe = None
+        st.error("東証全33業種の銘柄リストを読み込めませんでした。")
+    else:
+        st.success(f"手動分析の対象：東証全33業種 {len(analysis_universe):,}銘柄（2026年11月末）")
+
 stored_active_candidates = load_active()
 active_candidates = visible_candidates(stored_active_candidates)
 
@@ -131,9 +159,9 @@ def fundamental_employee(code, *, include_annual_dividend=False):
 
 st.subheader("銘柄別ファンダメンタル")
 fundamental_names = {candidate_code(row.get("code")): row.get("name") for row in active_candidates}
-if st.session_state.universe is not None:
+if analysis_universe is not None:
     fundamental_names.update(
-        (code, name) for raw, name in st.session_state.universe[["コード", "銘柄名"]].itertuples(index=False)
+        (code, name) for raw, name in analysis_universe[["コード", "銘柄名"]].itertuples(index=False)
         if (code := candidate_code(raw))
     )
 if fundamental_names:
@@ -1014,6 +1042,7 @@ decline_setting_signature = (
     decline_compare_bars,
     decline_price_column,
     decline_start_mode,
+    use_jpx_universe,
 )
 if st.session_state.get("decline_setting_signature") != decline_setting_signature:
     st.session_state.scan_results = None
@@ -1021,7 +1050,10 @@ if st.session_state.get("decline_setting_signature") != decline_setting_signatur
 st.markdown("## 📁 SBI CSV母集団")
 saved_meta = st.session_state.get("saved_meta") or {}
 if st.session_state.universe is not None and not st.session_state.universe.empty:
-    st.success(f"保存済み母集団: {len(st.session_state.universe)}銘柄 / 保存日時: {saved_meta.get('saved_at', '不明')}")
+    label = "保存済みCSV（手動分析の対象外）" if use_jpx_universe else "保存済み母集団"
+    st.success(f"{label}: {len(st.session_state.universe):,}銘柄 / 保存日時: {saved_meta.get('saved_at', '不明')}")
+elif use_jpx_universe:
+    st.caption("個別に登録したCSVはありません。")
 else:
     st.info("まだ保存済みCSVはありません。最初にSBIのCSVを登録してください。")
 
@@ -1032,7 +1064,19 @@ def register_uploaded_universe(widget_key):
         return
     try:
         universe = merge_uploaded(files)
+        if universe.empty:
+            raise ValueError("有効な銘柄コードがありません。以前の登録はそのままです。")
+        if matches_jpx_universe(universe):
+            st.session_state.use_jpx_universe = True
+            sync_universe_link()
+            st.session_state.scan_results = None
+            st.session_state.universe_upload_message = (
+                "success", f"東証全33業種 {len(universe):,}銘柄を手動分析の対象にしました。保存済みCSVはそのままです。"
+            )
+            return
         meta = save_saved_universe(universe, [f.name for f in files])
+        st.session_state.use_jpx_universe = False
+        sync_universe_link()
         st.session_state.universe = universe
         st.session_state.saved_meta = meta
         st.session_state.scan_results = None
@@ -1075,10 +1119,10 @@ with c1:
 with c2:
     run_now = st.button("🔄 今すぐ再分析", type="primary", use_container_width=True)
 
-u = st.session_state.universe
+u = analysis_universe
 performed_scan = False
 if u is not None and not u.empty:
-    with st.expander("保存中の銘柄を確認"):
+    with st.expander("分析対象の銘柄を確認"):
         render_clickable_stock_table(
             u,
             key="saved_universe_stocks",
