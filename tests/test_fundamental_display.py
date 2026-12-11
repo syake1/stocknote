@@ -23,7 +23,7 @@ def test_scanner_shows_fundamentals_on_selection_and_keeps_watch_prices_consiste
     monkeypatch.setattr(stocknote_tracking, "load_active", lambda: [watch])
     monkeypatch.setattr(stocknote_universe, "load_universe", lambda: (saved, {}))
     monkeypatch.setattr(stocknote_daily_buy, "latest_confirmed_session", lambda: SESSION)
-    monkeypatch.setattr(stocknote_candidate_chart, "load_daily_prices", lambda code: pd.DataFrame())
+    monkeypatch.setattr(stocknote_candidate_chart, "load_daily_prices", lambda code, session: pd.DataFrame())
     close = pd.DataFrame({"Close": [1774.5]}, index=pd.to_datetime([SESSION]))
     monkeypatch.setattr(yf, "download", lambda *args, **kwargs: close)
 

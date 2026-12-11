@@ -886,10 +886,12 @@ def price_chart(h, timeframe):
     fig = go.Figure()
     if timeframe == "日足":
         add_weekly_shadow(fig, h)
+    from stocknote_candidate_chart import CANDLE_DOWN, CANDLE_UP
+
     fig.add_trace(go.Candlestick(
         x=h.index, open=h["Open"], high=h["High"], low=h["Low"], close=h["Close"], name="株価",
-        increasing_line_color="#ef4444", increasing_fillcolor="#ef4444",
-        decreasing_line_color="#3b82f6", decreasing_fillcolor="#3b82f6"))
+        increasing_line_color=CANDLE_UP, increasing_fillcolor=CANDLE_UP,
+        decreasing_line_color=CANDLE_DOWN, decreasing_fillcolor=CANDLE_DOWN))
     if timeframe == "日足" and "MA5" in h:
         fig.add_trace(go.Scatter(x=h.index, y=h["MA5"], mode="lines", name="MA5", line=dict(width=2)))
     if timeframe == "日足":

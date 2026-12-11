@@ -1,7 +1,7 @@
 """Readable price changes shared by both monitored-candidate tables."""
 import math
 import re
-from datetime import date, datetime, timedelta
+from datetime import datetime
 from zoneinfo import ZoneInfo
 
 import pandas as pd
@@ -119,10 +119,9 @@ def load_candidate_closes(codes, session, previous_session):
 
     if not codes:
         return {}, {}
-    end = date.fromisoformat(session) + timedelta(days=1)
     try:
         frame = yf.download(
-            [f"{code}.T" for code in codes], start=previous_session, end=end.isoformat(),
+            [f"{code}.T" for code in codes], period="1mo",
             interval="1d", group_by="ticker", auto_adjust=False,
             progress=False, threads=4, timeout=5,
         )

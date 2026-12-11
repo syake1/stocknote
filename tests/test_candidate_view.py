@@ -80,8 +80,10 @@ def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeyp
     import yfinance as yf
 
     columns = pd.MultiIndex.from_tuples([("9007.T", "Close"), ("8331.T", "Close"), ("7453.T", "Close")])
-    prices = pd.DataFrame([[float("nan"), 2399.5, 4900], [1774.5, float("nan"), 4848]],
-                          columns=columns, index=pd.to_datetime(["2026-12-10", "2026-12-11"]))
+    prices = pd.DataFrame(
+        [[1740, 2380, 4736], [float("nan"), 2399.5, 4900], [1774.5, float("nan"), 4848], [1780, 2400, 4850]],
+        columns=columns, index=pd.to_datetime(["2026-12-09", "2026-12-10", "2026-12-11", "2026-12-14"]),
+    )
     calls = []
 
     def download(tickers, **kwargs):
@@ -100,7 +102,7 @@ def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeyp
         assert not app.exception
         (tickers, options), = calls
         assert tickers == ["7453.T", "8331.T", "9007.T"]
-        assert options["start"] == "2026-12-10" and options["end"] == "2026-12-12"
+        assert options["period"] == "1mo"
         assert options["interval"] == "1d" and not options["auto_adjust"]
         first, second, ryohin = app.dataframe[0].value.to_dict("records")
         assert first["確定終値（円）"] == 1774.5
