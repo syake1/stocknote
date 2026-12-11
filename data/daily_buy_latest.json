@@ -1,18 +1,29 @@
 {
-  "price_session": "2026-12-10",
-  "checked": 3688,
+  "price_session": "2026-12-11",
+  "checked": 3666,
   "target": 3689,
   "rows": [
     {
-      "code": "3048",
-      "name": "ビックカメラ",
-      "price": 1738.5,
+      "code": "8025",
+      "name": "ツカモトコーポレーション",
+      "price": 1464.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 1714.0,
-      "recent_low_distance_pct": 1.409260857060679,
-      "average_turnover_20d": 854097577.5,
-      "liquidity_note": "20日平均概算売買代金 8.54億円",
+      "recent_low": 1400.0,
+      "recent_low_distance_pct": 4.371584699453557,
+      "average_turnover_20d": 2798325.0,
+      "liquidity_note": "20日平均概算売買代金 0.03億円",
       "fundamental_available": 7
+    },
+    {
+      "code": "6758",
+      "name": "ソニーグループ",
+      "price": 4091.0,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 4066.0,
+      "recent_low_distance_pct": 0.6110975311659717,
+      "average_turnover_20d": 78032299220.0,
+      "liquidity_note": "20日平均概算売買代金 780.32億円",
+      "fundamental_available": 6
     }
   ]
 }
