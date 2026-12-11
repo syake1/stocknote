@@ -15,6 +15,7 @@ from stocknote_candidate_view import (
     selected_candidate,
     signed_change,
     visible_candidates,
+    watchlist_closes,
 )
 
 
@@ -78,6 +79,7 @@ def test_exact_session_excludes_older_and_incomplete_bars():
 
 def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeypatch):
     import yfinance as yf
+    import stocknote_candidate_chart
 
     columns = pd.MultiIndex.from_tuples([("9007.T", "Close"), ("8331.T", "Close"), ("7453.T", "Close")])
     prices = pd.DataFrame(
@@ -92,6 +94,7 @@ def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeyp
 
     monkeypatch.setattr(yf, "download", download)
     monkeypatch.setattr(stocknote_daily_buy, "latest_confirmed_session", lambda: "2026-12-11")
+    monkeypatch.setattr(stocknote_candidate_chart, "load_daily_prices", lambda code, session: pd.DataFrame())
     load_candidate_closes.clear()
     try:
         app = AppTest.from_string(
@@ -115,6 +118,23 @@ def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeyp
         assert "終値が未取得の1銘柄" in app.info[0].value
     finally:
         load_candidate_closes.clear()
+
+
+def test_watchlist_falls_back_to_confirmed_chart_dates_only(monkeypatch):
+    import stocknote_candidate_chart
+    import stocknote_candidate_view
+
+    def daily_prices(code, session):
+        assert session == "2026-12-11"
+        if code == "7453":
+            return pd.DataFrame({"Date": pd.to_datetime(["2026-12-10", "2026-12-11"]), "Close": [4900, 4848]})
+        return pd.DataFrame({"Date": pd.to_datetime(["2026-12-09", "2026-12-10"]), "Close": [1756, 1770]})
+
+    monkeypatch.setattr(stocknote_candidate_view, "load_candidate_closes", lambda *args: ({}, {}))
+    monkeypatch.setattr(stocknote_candidate_chart, "load_daily_prices", daily_prices)
+    prices, previous = watchlist_closes(("7453", "9007"), "2026-12-11", "2026-12-10")
+    assert prices == {"7453": 4848}
+    assert previous == {"7453": 4900, "9007": 1770}
 
 
 def test_codes_are_plain_text_and_support_alphanumeric_tickers():

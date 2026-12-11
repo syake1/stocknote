@@ -157,6 +157,24 @@ def selected_candidate(candidates, selection):
     return None
 
 
+def watchlist_closes(codes, session, previous_session):
+    from stocknote_candidate_chart import load_daily_prices
+
+    prices, previous_prices = load_candidate_closes(codes, session, previous_session)
+    for code in codes:
+        if code in prices and code in previous_prices:
+            continue
+        chart = load_daily_prices(code, session)
+        if chart.empty:
+            continue
+        bars = chart.set_index("Date")
+        if code not in prices:
+            prices.update(confirmed_closes(bars, (code,), session))
+        if code not in previous_prices:
+            previous_prices.update(confirmed_closes(bars, (code,), previous_session))
+    return prices, previous_prices
+
+
 def render_candidate_table(candidates, key="candidate_table"):
     from stocknote_daily_buy import latest_confirmed_session, tokyo_exchange
     from stocknote_stock_table import render_stock_chart_table
@@ -164,7 +182,7 @@ def render_candidate_table(candidates, key="candidate_table"):
     session = latest_confirmed_session()
     previous_session = tokyo_exchange().previous_session(pd.Timestamp(session)).date().isoformat()
     codes = tuple(sorted({code for candidate in candidates if (code := candidate_code(candidate.get("code")))}))
-    prices, previous_prices = load_candidate_closes(codes, session, previous_session)
+    prices, previous_prices = watchlist_closes(codes, session, previous_session)
     if missing := len(codes) - len(prices):
         st.info(f"{session}の終値が未取得の{missing}銘柄は、終値と騰落を空欄で表示します。")
     st.caption(f"東証の確定終値：{session} ｜ 前日比の基準日：{previous_session} ｜ 監視状態は保存時点の判定です。")
