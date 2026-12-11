@@ -27,8 +27,8 @@ def test_price_changes_use_detection_price_and_preserve_decimal_yen():
     row = candidate_row(ODAKYU, close=1774.5, session=SESSION)
     assert row["確定終値（円）"] == 1774.5
     assert row["終値の日付"] == SESSION
-    assert row["値上がり・値下がり"] == "+2.5円"
-    assert row["上昇・下落（%）"] == "+0.14%"
+    assert row["前日比"] == "—"
+    assert row["初回検出比"] == "+2.5円 (+0.14%)"
     assert row["監視状態の更新日時"] == ODAKYU["updated_at"]
     assert "現在値" not in row
 
@@ -44,8 +44,8 @@ def test_falling_and_unchanged_prices():
 def test_missing_or_invalid_prices_are_not_reported_as_zero():
     for first, current in [(None, 100), (0, 100), (100, None), (100, float("nan")), (100, -1)]:
         row = candidate_row({"first_price": first}, close=current, session=SESSION)
-        assert row["値上がり・値下がり"] == "—"
-        assert row["上昇・下落（%）"] == "—"
+        assert row["前日比"] == "—"
+        assert row["初回検出比"] == "—"
 
 
 def test_fetch_failure_does_not_relabel_saved_price_as_latest(monkeypatch):
@@ -57,13 +57,14 @@ def test_fetch_failure_does_not_relabel_saved_price_as_latest(monkeypatch):
     monkeypatch.setattr(yf, "download", offline)
     load_candidate_closes.clear()
     try:
-        assert load_candidate_closes(("9007",), SESSION) == {}
+        assert load_candidate_closes(("9007",), SESSION, "2026-12-08") == ({}, {})
     finally:
         load_candidate_closes.clear()
     row = candidate_row(ODAKYU, session=SESSION)
     assert row["確定終値（円）"] is None
     assert row["終値の日付"] is None
-    assert row["値上がり・値下がり"] == "—"
+    assert row["前日比"] == "—"
+    assert row["初回検出比"] == "—"
 
 
 def test_exact_session_excludes_older_and_incomplete_bars():
@@ -78,8 +79,9 @@ def test_exact_session_excludes_older_and_incomplete_bars():
 def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeypatch):
     import yfinance as yf
 
-    columns = pd.MultiIndex.from_tuples([("9007.T", "Close"), ("8331.T", "Close")])
-    prices = pd.DataFrame([[1774.5, float("nan")]], columns=columns, index=pd.to_datetime([SESSION]))
+    columns = pd.MultiIndex.from_tuples([("9007.T", "Close"), ("8331.T", "Close"), ("7453.T", "Close")])
+    prices = pd.DataFrame([[float("nan"), 2399.5, 4900], [1774.5, float("nan"), 4848]],
+                          columns=columns, index=pd.to_datetime(["2026-12-10", "2026-12-11"]))
     calls = []
 
     def download(tickers, **kwargs):
@@ -87,22 +89,27 @@ def test_watch_table_requests_only_watch_codes_and_renders_exact_decimal(monkeyp
         return prices
 
     monkeypatch.setattr(yf, "download", download)
-    monkeypatch.setattr(stocknote_daily_buy, "latest_confirmed_session", lambda: SESSION)
+    monkeypatch.setattr(stocknote_daily_buy, "latest_confirmed_session", lambda: "2026-12-11")
     load_candidate_closes.clear()
     try:
         app = AppTest.from_string(
             'from stocknote_candidate_view import render_candidate_table\n'
-            f'render_candidate_table([{ODAKYU!r}, {{"code": "8331", "current_price": 2399.5}}])'
+            f'render_candidate_table([{ODAKYU!r}, {{"code": "8331", "current_price": 2399.5}}, '
+            '{"code": "7453", "first_price": 4711}])'
         ).run()
         assert not app.exception
         (tickers, options), = calls
-        assert tickers == ["8331.T", "9007.T"]
-        assert options["start"] == SESSION and options["end"] == "2026-12-10"
+        assert tickers == ["7453.T", "8331.T", "9007.T"]
+        assert options["start"] == "2026-12-10" and options["end"] == "2026-12-12"
         assert options["interval"] == "1d" and not options["auto_adjust"]
-        first, second = app.dataframe[0].value.to_dict("records")
+        first, second, ryohin = app.dataframe[0].value.to_dict("records")
         assert first["確定終値（円）"] == 1774.5
-        assert first["終値の日付"] == SESSION
+        assert first["終値の日付"] == "2026-12-11"
+        assert first["前日比"] == "—"
         assert pd.isna(second["確定終値（円）"])
+        assert second["前日比"] == "—"
+        assert ryohin["前日比"] == "-52円 (-1.06%)"
+        assert ryohin["初回検出比"] == "+137円 (+2.91%)"
         assert "終値が未取得の1銘柄" in app.info[0].value
     finally:
         load_candidate_closes.clear()
