@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-11",
-  "checked": 3594,
+  "checked": 3618,
   "target": 3689,
   "rows": [
     {
@@ -443,6 +443,13 @@
       "macd_event": "GC・0ライン同日上抜け",
       "code": "7506",
       "name": "ハウス　オブ　ローゼ"
+    },
+    {
+      "price": 2700.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7521",
+      "name": "ムサシ"
     },
     {
       "price": 4610.0,
