@@ -3,6 +3,9 @@ import numpy as np
 import pandas as pd
 import yfinance as yf
 
+from stocknote_decline_counter import completed_daily_history
+from stocknote_liquidity import average_daily_turnover, buy_liquidity_issue
+
 
 # Incremented when the scanner and shared quarterly analysis must redeploy together.
 QUARTERLY_STRENGTH_VERSION = 1
@@ -49,22 +52,19 @@ def buy_review_context(hist):
         frame.columns = frame.columns.get_level_values(0)
     result = {"buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発"}
     close = pd.to_numeric(frame["Close"], errors="coerce")
-    lows = pd.to_numeric(frame["Low"].tail(5), errors="coerce")
     price = float(close.iloc[-1])
-    if len(lows) == 5 and np.isfinite(lows).all() and (lows > 0).all() and price > 0:
-        floor = float(lows.min())
-        if floor <= price:
-            result.update(recent_low=floor, recent_low_distance_pct=(1 - floor / price) * 100)
+    if "Low" in frame:
+        lows = pd.to_numeric(frame["Low"].tail(5), errors="coerce")
+        if len(lows) == 5 and np.isfinite(lows).all() and (lows > 0).all() and price > 0:
+            floor = float(lows.min())
+            if floor <= price:
+                result.update(recent_low=floor, recent_low_distance_pct=(1 - floor / price) * 100)
     # Approximate turnover from daily closing prices, not actual traded value.
     result["liquidity_note"] = "売買代金データ未確認"
-    if "Volume" in frame and len(frame) >= 20:
-        volumes = pd.to_numeric(frame["Volume"].tail(20), errors="coerce")
-        prices = close.tail(20)
-        if (np.isfinite(volumes).all() and (volumes >= 0).all()
-                and np.isfinite(prices).all() and (prices > 0).all()):
-            turnover = float((prices * volumes).mean())
-            result["average_turnover_20d"] = turnover
-            result["liquidity_note"] = f"20日平均概算売買代金 {turnover / 1e8:.2f}億円"
+    turnover = average_daily_turnover(completed_daily_history(frame.tail(22)))
+    result["average_turnover_20d"] = turnover
+    if turnover is not None:
+        result["liquidity_note"] = f"20日平均概算売買代金 {turnover / 1e8:.2f}億円"
     return result
 
 
@@ -335,7 +335,11 @@ def calculate(code, name, hist):
     pullback_zone = baseline_pullback_zone(
         rv, px, m25, bb_pos, False, m75, bb_lower_touched=bb_lower_touched,
     )
-    bb_buy_signal = bool(trend and trend["buy_eligible"] and pullback_zone and rebound_confirmed)
+    review = buy_review_context(frame)
+    bb_buy_signal = bool(
+        trend and trend["buy_eligible"] and pullback_zone and rebound_confirmed
+        and not buy_liquidity_issue(review["average_turnover_20d"])
+    )
     score = float(np.clip((55-rv)/30*35, 0, 35))
     score += 25.0 if px <= blo*1.02 else float(np.clip((m25-px)/max(m25-blo,1e-9)*20,0,20))
     score += 12.0 if m25 >= m75 else 4.0
@@ -343,7 +347,7 @@ def calculate(code, name, hist):
     score += float(np.clip(((vr or 1)-0.8)*6, 0, 8))
     return {
         **(trend or {"buy_eligible": False}),
-        **buy_review_context(frame),
+        **review,
         "code": str(code), "name": name or str(code), "price": px,
         "rsi": rv, "bb_position": bb_pos,
         "bb_lower_touched": bb_lower_touched,

@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 
 from stocknote_market_status import load_market_restrictions, stock_code
+from stocknote_liquidity import BUY_LIQUIDITY_MIN_LABEL, average_daily_turnover, buy_liquidity_issue
 from stocknote_tracking import load_daily_buy, load_daily_pullback
 
 TOKYO = ZoneInfo("Asia/Tokyo")
@@ -74,6 +75,7 @@ def daily_pullback_snapshot(history, session):
     # The two 75-bar averages share 70 bars.
     ma75_rising = float(closes.iloc[-5:].sum()) > float(closes.iloc[:5].sum())
     return {"price": price, "low": float(low), "bb_lower": lower,
+            "average_turnover_20d": average_daily_turnover(history),
             "matches": bool(ma75_rising and low <= lower)}
 
 
@@ -101,11 +103,14 @@ def render_daily_pullback():
         st.info(f"{session} の確定足による候補はまだ集計されていません。")
         return
 
-    rows = _unrestricted_rows(snapshot["rows"])
+    eligible = _unrestricted_rows(snapshot["rows"])
+    rows = [row for row in eligible if not buy_liquidity_issue(row.get("average_turnover_20d"))]
     checked, target = snapshot["checked"], snapshot["target"]
     entry_session = tokyo_exchange().next_session(pd.Timestamp(session)).date().isoformat()
     st.caption(f"判定日 {session} ｜ 対象の寄り付き {entry_session} ｜ 確定足を確認 {checked}/{target} 銘柄")
     st.caption("75日線が5営業日前より高く、当日の安値がBB下限（25日・−2σ）に到達。売買成績は未検証です。")
+    skipped = len(eligible) - len(rows)
+    st.caption(f"流動性条件：{BUY_LIQUIDITY_MIN_LABEL} ｜ 流動性不足・未確認で見送り：{skipped}銘柄")
     if not rows:
         st.info("確認できた銘柄に該当はありません。")
         return
@@ -131,7 +136,12 @@ def render_daily_buy():
         st.info(f"{session} の確定足による買い判定を確認中です。")
         return
 
-    rows = _unrestricted_rows(snapshot["rows"])
+    rows, watch = [], []
+    for row in _unrestricted_rows(snapshot["rows"]):
+        if issue := buy_liquidity_issue(row.get("average_turnover_20d")):
+            watch.append(dict(row, liquidity_issue=issue))
+        else:
+            rows.append(row)
     checked = snapshot["checked"]
     target = snapshot["target"]
     selected = None
@@ -153,9 +163,20 @@ def render_daily_buy():
         st.write("買い 0銘柄")
     else:
         st.info("取得できた銘柄の中では買い判定がありません。")
-    st.caption("直近安値は損失保証や損切り注文価格ではありません。寄付価格によって下落率は変わります。")
+    st.caption(f"流動性条件：{BUY_LIQUIDITY_MIN_LABEL}。直近安値は損切り注文価格ではありません。")
     st.caption(f"株価基準日 {session} ｜ 確定足を確認 {checked}/{target} 銘柄")
     if selected:
         from stocknote_candidate_chart import render_daily_chart
 
         render_daily_chart(selected, key="daily_buy_selected_chart")
+    if watch:
+        with st.expander(f"流動性で見送り・監視のみ（{len(watch)}銘柄）"):
+            watch_selected = _show_candidate_table(
+                watch,
+                [("code", "コード"), ("name", "銘柄名"), ("price", "判定終値"), ("liquidity_issue", "見送り理由")],
+                key=f"daily_buy_low_liquidity_{session}",
+            )
+            if watch_selected:
+                from stocknote_candidate_chart import render_daily_chart
+
+                render_daily_chart(watch_selected, key="daily_buy_low_liquidity_chart")

@@ -12,9 +12,9 @@ from stocknote_brand import PAGE_ICON
 from stocknote_holding_analysis import analyze_holding, market_score
 from stocknote_market_status import load_market_restrictions, stock_code
 import stocknote_candidate_view
-if not hasattr(stocknote_candidate_view, "load_market_restrictions"):
+if not hasattr(stocknote_candidate_view, "buy_liquidity_issue"):
     importlib.reload(stocknote_candidate_view)
-from stocknote_candidate_view import render_candidate_table
+from stocknote_candidate_view import candidate_status, render_candidate_table
 from stocknote_stock_table import render_stock_chart_table
 from stocknote_tracking import holding_performance, load_active, load_history
 
@@ -92,16 +92,17 @@ hidden_old_candidates = len(stored_auto_active) - len(auto_active) - len(exclude
 if hidden_old_candidates:
     st.caption(f"BB下限未到達または旧条件の候補 {hidden_old_candidates}銘柄は監視対象から除外しました。")
 
-buy_signals = [item for item in auto_active if item.get("ma5_cross_up")]
-waiting_candidates = [item for item in auto_active if not item.get("ma5_cross_up")]
+buy_signals, waiting_candidates = [], []
+for item in auto_active:
+    (buy_signals if candidate_status(item) == "買い" else waiting_candidates).append(item)
 if buy_signals:
-    st.success(f"5日線上抜け買いサイン：{len(buy_signals)}銘柄")
+    st.success(f"買い判定：{len(buy_signals)}銘柄")
     render_candidate_table(buy_signals, key="tracking_buy_signals")
 else:
-    st.info("現在、5日線を上抜けた銘柄はありません。買いサインは出していません。")
+    st.info("現在、買い判定に該当する銘柄はありません。")
 
 if waiting_candidates:
-    with st.expander(f"監視中・5日線上抜け待ち（{len(waiting_candidates)}銘柄）"):
+    with st.expander(f"監視中（{len(waiting_candidates)}銘柄）"):
         render_candidate_table(waiting_candidates, key="tracking_waiting_candidates")
 elif not auto_active:
     st.caption("監視対象はありません。統合スキャナーで条件に合う銘柄が検出されると追加されます。")

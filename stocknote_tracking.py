@@ -11,6 +11,8 @@ import os
 from datetime import datetime, timezone
 from pathlib import Path
 
+from stocknote_liquidity import buy_liquidity_issue
+
 DATA_DIR = Path(os.getenv("STOCKNOTE_DATA_DIR", "data"))
 ACTIVE_PATH = DATA_DIR / "active_buy_candidates.json"
 DAILY_BUY_PATH = DATA_DIR / "daily_buy_latest.json"
@@ -82,7 +84,7 @@ def save_daily_buy(price_session, candidates, checked, target):
                                     "average_turnover_20d", "liquidity_note", "fundamental_available")
             if key in row}}
         for row in candidates
-        if row.get("bb_buy_signal") is True
+        if row.get("bb_buy_signal") is True and not buy_liquidity_issue(row.get("average_turnover_20d"))
     ]
     return _save_daily_snapshot(DAILY_BUY_PATH, load_daily_buy(), price_session, rows, checked, target)
 
@@ -144,7 +146,7 @@ def classify(metrics):
     if metrics.get("buy_eligible") is False:
         return "条件悪化" if metrics.get("cloud_position") == "雲の下" else "監視継続"
     if "bb_buy_signal" in metrics:
-        return "買い" if metrics["bb_buy_signal"] else "監視継続"
+        return "買い" if metrics["bb_buy_signal"] and not buy_liquidity_issue(metrics.get("average_turnover_20d")) else "監視継続"
     if metrics.get("ma5_cross_up"):
         return "買いサイン"
     score = _as_float(metrics.get("score") or metrics.get("買いスコア"))
@@ -173,7 +175,7 @@ def _snapshot(candidate):
     keys = (
         "updated_at", "elapsed_days", "current_price", "return_pct", "status",
         "rsi", "bb_position", "ma5", "ma25", "ma75", "ma200", "macd",
-        "macd_signal", "volume", "volume_ratio", "atr", "score",
+        "macd_signal", "volume", "volume_ratio", "average_turnover_20d", "atr", "score",
         "cloud_top", "cloud_bottom", "cloud_position", "tenkan", "kijun",
         "tenkan_above_kijun", "tenkan_cross_up", "chikou_confirmed",
         "ma75_up", "ma200_up", "buy_eligible", "trend_reason",
@@ -250,7 +252,7 @@ def _metrics(row):
                 "quarterly_large_upper_wick", "monthly_large_upper_wick",
                 "multi_timeframe_wick_risk", "daily_bb_overextended",
                 "fundamental_comment", "ma75_touched", "bb_lower_touched", "pullback_zone",
-                "rebound_confirmed", "bb_buy_signal", "ma5_cross_up", "ma5_bar_time",
+                "rebound_confirmed", "bb_buy_signal", "average_turnover_20d", "ma5_cross_up", "ma5_bar_time",
                 "psar_bull", "psar_buy_turn", "psar_bar_time"):
         if key in row:
             out[key] = row[key]

@@ -79,6 +79,7 @@ class MonitorAndTechnicalTests(unittest.TestCase):
             "code": "1234", "name": "テスト", "price": 1000,
             "entry_rule_version": monitor.ENTRY_RULE_VERSION,
             "buy_eligible": True, "ma5_cross_up": True,
+            "average_turnover_20d": 100_000_000,
             "ma5_bar_time": "2026-10-21 00:00:00",
         }
         with tempfile.TemporaryDirectory() as tmp, patch.object(

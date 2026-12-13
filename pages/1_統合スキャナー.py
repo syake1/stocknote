@@ -23,7 +23,7 @@ from stocknote_detail import render_extended_detail, render_fundamental_assessme
 if not hasattr(stocknote_tracking, "load_daily_pullback"):
     importlib.reload(stocknote_tracking)
 import stocknote_daily_buy
-if not hasattr(stocknote_daily_buy, "load_market_restrictions"):
+if not hasattr(stocknote_daily_buy, "buy_liquidity_issue"):
     importlib.reload(stocknote_daily_buy)
 from stocknote_candidate_view import (
     candidate_code,
@@ -50,6 +50,7 @@ from stocknote_fundamentals import get_fundamentals
 from stocknote_brand import PAGE_ICON
 from stocknote_stock_table import select_stock_in_table
 from stocknote_market_status import load_market_restrictions, stock_code
+from stocknote_liquidity import average_daily_turnover, buy_liquidity_issue
 if not hasattr(stocknote_universe, "UNIVERSE_STORAGE_VERSION"):
     importlib.reload(stocknote_universe)
 from stocknote_universe import JPX_UNIVERSE_COUNT, UNIVERSE_STORAGE_VERSION, load_jpx_universe, matches_jpx_universe
@@ -522,7 +523,8 @@ def technical_scores(
         trend and trend["buy_eligible"]
         and not daily_bb_overextended and pullback_zone and rebound_confirmed
     )
-    buy_signal = buy_eligible
+    average_turnover = average_daily_turnover(completed_history)
+    buy_signal = buy_eligible and not buy_liquidity_issue(average_turnover)
     if not buy_eligible:
         buy_score = min(buy_score, 44.0)
 
@@ -557,7 +559,7 @@ def technical_scores(
         "上ヒゲ陰線": upper_wick_bear, "包み陰線": bearish_engulfing,
         "買いスコア": buy_score, "空売りスコア": short_score,
         "買い対象": buy_eligible, "押し目条件": pullback_zone,
-        "買いサイン": buy_signal,
+        "買いサイン": buy_signal, "概算売買代金20日平均": average_turnover,
         "下げ日数": count_summary["current_count"],
         "下げ判定日": (
             count_summary["asof"].strftime("%Y/%m/%d")
@@ -1244,7 +1246,8 @@ if st.session_state.scan_results is not None:
             decline_added_trades.extend(
                 [{**identity, **trade} for trade in r.get("_下げ追加買い取引", [])]
             )
-        buy_pre = [r for r in buy_allowed if r.get("買い対象")]
+        buy_pre = [r for r in buy_allowed if r.get("買い対象")
+                   and not buy_liquidity_issue(r.get("概算売買代金20日平均"))]
         with st.spinner("逆張り候補のファンダメンタルを確認中…"):
             for r in buy_pre:
                 f = fundamental_employee(r["コード"])
@@ -1279,6 +1282,7 @@ if st.session_state.scan_results is not None:
                     "code": r["コード"], "name": r["銘柄名"], "price": r["現在値"],
                     "entry_rule_version": ENTRY_RULE_VERSION,
                     "bb_buy_signal": r["買いサイン"],
+                    "average_turnover_20d": r["概算売買代金20日平均"],
                     "pullback_zone": r["押し目条件"], "rebound_confirmed": r["反転確認"],
                     "bb_position": r["BB位置σ"],
                     "bb_lower_touched": r["BB下限到達"],
@@ -1610,13 +1614,13 @@ if st.session_state.scan_results is not None:
         with tab_meeting:
             st.write("上位候補をテクニカル・ファンダメンタル・市場環境の3社員で再評価します。")
             if performed_scan:
-                st.session_state.pop("scanner_meeting_buy_rows", None)
+                st.session_state.pop("scanner_liquid_meeting_buy_rows", None)
             if st.button("👥 上位5銘柄をAI社員会議で再評価", use_container_width=True):
-                st.session_state.scanner_meeting_buy_rows = meeting_rows(buy, "buy", market_score)
-            if "scanner_meeting_buy_rows" in st.session_state:
+                st.session_state.scanner_liquid_meeting_buy_rows = meeting_rows(buy, "buy", market_score)
+            if "scanner_liquid_meeting_buy_rows" in st.session_state:
                 st.markdown("#### 買い会議")
                 render_clickable_stock_table(
-                    st.session_state.scanner_meeting_buy_rows,
+                    st.session_state.scanner_liquid_meeting_buy_rows,
                     key="meeting_buy_stocks",
                 )
                 st.markdown("#### 空売り会議")

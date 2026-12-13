@@ -31,6 +31,7 @@ from stocknote_market_status import load_market_restrictions, refresh_market_res
 from stocknote_trend_events import save_trend_events, trend_event_snapshot
 from stocknote_tracking import filter_new_notifications, merge_new_candidates, save_daily_buy, save_daily_pullback
 from stocknote_technicals import baseline_pullback_zone, daily_trend_context, rsi14, buy_review_context
+from stocknote_liquidity import BUY_LIQUIDITY_MIN_LABEL, buy_liquidity_issue
 from stocknote_sector_rotation import download_sector_rotation, rank_rotation_stocks
 from stocknote_rotation_history import analyze_rotation_patterns, save_rotation_snapshot
 
@@ -279,6 +280,8 @@ def score_one(code, name, hist=None, *, watch_rows=None):
         reversal or lower_wick_reversal
         or (px > prev_px and rv > prev_rsi)
     )
+    review = buy_review_context(h)
+    liquidity_issue = buy_liquidity_issue(review["average_turnover_20d"])
     if (
         watch_rows is not None
         and std_now > 0
@@ -298,13 +301,15 @@ def score_one(code, name, hist=None, *, watch_rows=None):
             pending.append("下げ幅不足")
         if not trend["buy_eligible"]:
             pending.append("雲上への回復待ち")
+        if liquidity_issue:
+            pending.append(liquidity_issue)
         watch_rows.append({
             "code": code, "name": name or code, "price": px, "rsi": rv,
             "bb_position": bb_position, "bb_lower": blo,
             "bar_date": close.index[-1].strftime("%m/%d"),
             "pending": pending,
         })
-    if not trend["buy_eligible"] or not pullback_zone or not rebound_confirmed:
+    if liquidity_issue or not trend["buy_eligible"] or not pullback_zone or not rebound_confirmed:
         return None
 
     buy_rsi = float(np.clip((45-rv)/17*35, 0, 35))
@@ -324,16 +329,17 @@ def score_one(code, name, hist=None, *, watch_rows=None):
             "bb_lower_touched":bb_lower_touched,
             "ma75_distance_pct":ma75_distance_pct,
             "ma75_slope":"flat_or_up","ma200_slope":"flat_or_up", **trend,
-            **buy_review_context(h)}
+            **review}
 
 
 def build_discord_message(rows, total, meeting_label=MEETING_LABEL, now=None):
     """Build a distinct morning/night message, including zero-result reports."""
+    rows = [row for row in rows if not buy_liquidity_issue(row.get("average_turnover_20d"))]
     now = now or datetime.now().strftime("%Y/%m/%d %H:%M")
     session = "夜" if "夜" in meeting_label else "朝"
     heading = f"📊 **Stocknote 買い（{session}）**  {now}"
     if rows:
-        lines = [heading, f"買い：{len(rows)}銘柄"]
+        lines = [heading, f"買い：{len(rows)}銘柄（{BUY_LIQUIDITY_MIN_LABEL}）"]
         for i, r in enumerate(rows, 1):
             lines.append(f"{i}. **買い {r['code']} {r['name']}** / 判定時株価 ¥{r['price']:,.0f}")
             if r.get("buy_reason"):
@@ -468,7 +474,10 @@ def update_rotation_ranking(market_score=50.0):
 
 
 def select_buy_candidates(results, fundamentals_by_code):
-    ranked = sorted(results, key=lambda row: row["score"], reverse=True)
+    ranked = sorted(
+        (row for row in results if not buy_liquidity_issue(row.get("average_turnover_20d"))),
+        key=lambda row: row["score"], reverse=True,
+    )
     judged = []
     for row in ranked:
         code = row["code"]

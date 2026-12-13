@@ -16,7 +16,8 @@ from stocknote_decline_counter import completed_daily_history
 SESSION = "2026-12-04"
 APP = Path(__file__).resolve().parents[1] / "app.py"
 SCRIPT = "from stocknote_daily_buy import render_daily_buy; render_daily_buy()"
-BUY = {"code": "2809", "name": "買い判定銘柄", "price": 3000.0, "bb_buy_signal": True}
+BUY = {"code": "2809", "name": "買い判定銘柄", "price": 3000.0, "bb_buy_signal": True,
+       "average_turnover_20d": 100_000_000}
 
 
 def pullback_bars():
@@ -144,6 +145,20 @@ def test_selecting_a_daily_buy_opens_only_its_chart(monkeypatch):
     assert calls == ["9007"]
 
 
+def test_existing_daily_snapshot_demotes_low_or_unconfirmed_liquidity(monkeypatch):
+    monkeypatch.setattr(daily, "latest_confirmed_session", lambda: SESSION)
+    monkeypatch.setattr(daily, "load_daily_buy", lambda: {
+        "price_session": SESSION, "checked": 3, "target": 3,
+        "rows": [dict(BUY, code="8025", average_turnover_20d=2_798_325),
+                 dict(BUY, code="6758", average_turnover_20d=78_032_299_220),
+                 dict(BUY, code="1234", average_turnover_20d=None)],
+    })
+    app = AppTest.from_string(SCRIPT).run()
+    assert not app.exception
+    assert app.dataframe[0].value[["判定", "コード"]].values.tolist() == [["買い", "6758"]]
+    assert app.dataframe[1].value["コード"].tolist() == ["8025", "1234"]
+
+
 def test_display_only_scan_ignores_an_old_or_missing_bar_and_does_not_notify(tmp_path, monkeypatch):
     universe = tmp_path / "watchlist.csv"
     pd.DataFrame({"コード": ["2809", "5192", "8185"], "銘柄名": ["A", "B", "C"]}).to_csv(universe, index=False)
@@ -168,7 +183,8 @@ def test_display_only_scan_ignores_an_old_or_missing_bar_and_does_not_notify(tmp
     morning_scan.main(buy_display_only=True)
     assert tracking.load_daily_buy() == {
         "price_session": SESSION, "checked": 1, "target": 3,
-        "rows": [{"code": "2809", "name": BUY["name"], "price": BUY["price"], "fundamental_available": 0}],
+        "rows": [{"code": "2809", "name": BUY["name"], "price": BUY["price"],
+                  "average_turnover_20d": BUY["average_turnover_20d"], "fundamental_available": 0}],
     }
 
 

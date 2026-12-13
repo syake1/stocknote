@@ -42,6 +42,7 @@ def test_saved_buy_status_and_alert_are_overridden_without_removing_the_record(t
     market.save_market_restrictions({"4714": market.STATUSES[0]})
     saved = {"code": "4714", "name": "リソー教育グループ", "bb_buy_signal": True,
              "buy_eligible": True, "entry_rule_version": monitor_candidates.ENTRY_RULE_VERSION,
+             "average_turnover_20d": 100_000_000,
              "ma5_bar_time": "2026-12-03", "price": 293}
     assert stocknote_candidate_view.visible_candidates([saved]) == [saved]
     assert stocknote_candidate_view.candidate_status(saved) == "買い対象外：監理銘柄（確認中）"

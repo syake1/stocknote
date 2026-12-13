@@ -8,6 +8,7 @@ from zoneinfo import ZoneInfo
 import requests
 
 from stocknote_technicals import download_and_calculate
+from stocknote_liquidity import buy_liquidity_issue
 from stocknote_market_status import load_market_restrictions, stock_code
 from stocknote_tracking import filter_new_notifications, load_active, update_active
 
@@ -52,7 +53,7 @@ def ma5_buy_events(rows):
         if row.get("entry_rule_version") != ENTRY_RULE_VERSION:
             continue
         signal = row.get("bb_buy_signal") if "bb_buy_signal" in row else row.get("ma5_cross_up")
-        if not row.get("buy_eligible") or not signal:
+        if not row.get("buy_eligible") or not signal or buy_liquidity_issue(row.get("average_turnover_20d")):
             continue
         code = str(row.get("code", "")).strip()
         bar_time = str(row.get("ma5_bar_time", "")).strip()

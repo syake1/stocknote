@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from stocknote_market_status import load_market_restrictions, stock_code
+from stocknote_liquidity import buy_liquidity_issue
 
 
 def _number(value):
@@ -71,6 +72,10 @@ def candidate_status(candidate):
     restriction = load_market_restrictions().get(stock_code(candidate.get("code")))
     if restriction:
         return f"買い対象外：{restriction}"
+    if candidate.get("buy_eligible") and candidate.get("pullback_zone", True):
+        issue = buy_liquidity_issue(candidate.get("average_turnover_20d"))
+        if issue:
+            return f"監視：{issue}"
     if "bb_buy_signal" in candidate:
         return "買い" if candidate.get("buy_eligible") and candidate["bb_buy_signal"] else "監視"
     # Legacy rows have no BB decision; do not promote them from MA5 alone.
