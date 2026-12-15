@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-14",
-  "checked": 3597,
+  "checked": 3618,
   "target": 3689,
   "rows": [
     {
@@ -1206,6 +1206,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "9046",
       "name": "神戸電鉄"
+    },
+    {
+      "price": 1161.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "9051",
+      "name": "センコン物流"
     },
     {
       "price": 6550.0,
