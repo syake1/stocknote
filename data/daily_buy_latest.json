@@ -1,40 +1,29 @@
 {
-  "price_session": "2026-12-14",
-  "checked": 3666,
+  "price_session": "2026-12-15",
+  "checked": 3655,
   "target": 3689,
   "rows": [
     {
-      "code": "7581",
-      "name": "サイゼリヤ",
-      "price": 8210.0,
+      "code": "7956",
+      "name": "ピジョン",
+      "price": 2264.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 7920.0,
-      "recent_low_distance_pct": 3.5322777101096214,
-      "average_turnover_20d": 3410689700.0,
-      "liquidity_note": "20日平均概算売買代金 34.11億円",
+      "recent_low": 2234.0,
+      "recent_low_distance_pct": 1.3250883392226132,
+      "average_turnover_20d": 2010018020.0,
+      "liquidity_note": "20日平均概算売買代金 20.10億円",
       "fundamental_available": 7
     },
     {
-      "code": "9536",
-      "name": "西部ガスホールディングス",
-      "price": 2751.0,
+      "code": "3064",
+      "name": "ＭｏｎｏｔａＲＯ",
+      "price": 2373.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2715.0,
-      "recent_low_distance_pct": 1.3086150490730697,
-      "average_turnover_20d": 282043155.0,
-      "liquidity_note": "20日平均概算売買代金 2.82億円",
+      "recent_low": 2313.0,
+      "recent_low_distance_pct": 2.5284450063211117,
+      "average_turnover_20d": 4060195260.0,
+      "liquidity_note": "20日平均概算売買代金 40.60億円",
       "fundamental_available": 7
-    },
-    {
-      "code": "6758",
-      "name": "ソニーグループ",
-      "price": 4178.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 4066.0,
-      "recent_low_distance_pct": 2.6807084729535635,
-      "average_turnover_20d": 77767879715.0,
-      "liquidity_note": "20日平均概算売買代金 777.68億円",
-      "fundamental_available": 6
     }
   ]
 }
