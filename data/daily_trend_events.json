@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-15",
-  "checked": 3580,
+  "checked": 3616,
   "target": 3689,
   "rows": [
     {
@@ -1451,6 +1451,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "6741",
       "name": "日本信号"
+    },
+    {
+      "price": 1076.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6772",
+      "name": "東京コスモス電機"
     },
     {
       "price": 3120.0,
