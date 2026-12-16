@@ -1,28 +1,39 @@
 {
-  "price_session": "2026-12-15",
-  "checked": 3684,
+  "price_session": "2026-12-16",
+  "checked": 3641,
   "target": 3689,
   "rows": [
     {
-      "code": "7956",
-      "name": "ピジョン",
-      "price": 2264.0,
+      "code": "9843",
+      "name": "ニトリホールディングス",
+      "price": 3321.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2234.0,
-      "recent_low_distance_pct": 1.3250883392226132,
-      "average_turnover_20d": 2010018020.0,
-      "liquidity_note": "20日平均概算売買代金 20.10億円",
+      "recent_low": 3257.0,
+      "recent_low_distance_pct": 1.9271303824149322,
+      "average_turnover_20d": 8627186015.0,
+      "liquidity_note": "20日平均概算売買代金 86.27億円",
       "fundamental_available": 7
     },
     {
-      "code": "3064",
-      "name": "ＭｏｎｏｔａＲＯ",
-      "price": 2373.0,
+      "code": "7581",
+      "name": "サイゼリヤ",
+      "price": 8200.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2313.0,
-      "recent_low_distance_pct": 2.5284450063211117,
-      "average_turnover_20d": 4060195260.0,
-      "liquidity_note": "20日平均概算売買代金 40.60億円",
+      "recent_low": 7920.0,
+      "recent_low_distance_pct": 3.4146341463414664,
+      "average_turnover_20d": 3254219050.0,
+      "liquidity_note": "20日平均概算売買代金 32.54億円",
+      "fundamental_available": 7
+    },
+    {
+      "code": "8173",
+      "name": "Ｊｏｓｈｉｎ",
+      "price": 4415.0,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 4255.0,
+      "recent_low_distance_pct": 3.624009060022648,
+      "average_turnover_20d": 558611500.0,
+      "liquidity_note": "20日平均概算売買代金 5.59億円",
       "fundamental_available": 7
     }
   ]
