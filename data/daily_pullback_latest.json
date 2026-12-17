@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-16",
-  "checked": 3617,
+  "checked": 3664,
   "target": 3689,
   "rows": [
     {
@@ -325,7 +325,7 @@
     },
     {
       "price": 1922.0,
-      "low": 1870.0,
+      "low": 1872.0,
       "bb_lower": 1904.2559194152618,
       "average_turnover_20d": 164552595.0,
       "code": "7366",

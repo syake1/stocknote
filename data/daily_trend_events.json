@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-16",
-  "checked": 3567,
+  "checked": 3617,
   "target": 3689,
   "rows": [
     {
@@ -660,6 +660,13 @@
       "macd_event": "0ライン上でGC",
       "code": "9201",
       "name": "日本航空"
+    },
+    {
+      "price": 1970.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "9361",
+      "name": "伏木海陸運送"
     },
     {
       "price": 2049.0,
