@@ -1,728 +1,1225 @@
 {
-  "price_session": "2026-12-16",
-  "checked": 3617,
+  "price_session": "2026-12-17",
+  "checked": 3580,
   "target": 3689,
   "rows": [
     {
-      "price": 2742.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "1444",
-      "name": "ニッソウ"
+      "price": 580.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "1418",
+      "name": "インターライフホールディングス"
     },
     {
       "price": 738.0,
       "ichimoku": true,
-      "macd_event": "",
-      "code": "150A",
-      "name": "ＪＳＨ"
-    },
-    {
-      "price": 5560.0,
-      "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "1787",
-      "name": "ナカボーテック"
+      "code": "143A",
+      "name": "イシン"
     },
     {
-      "price": 1967.0,
+      "price": 1108.0,
       "ichimoku": false,
       "macd_event": "0ライン上でGC",
-      "code": "1810",
-      "name": "松井建設"
+      "code": "147A",
+      "name": "ソラコム"
     },
     {
-      "price": 400.0,
+      "price": 2650.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "184A",
-      "name": "学びエイド"
+      "code": "153A",
+      "name": "カウリス"
     },
     {
-      "price": 3370.0,
+      "price": 1270.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "1897",
-      "name": "金下建設"
+      "code": "1716",
+      "name": "第一カッター興業"
     },
     {
-      "price": 1610.0,
+      "price": 2246.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "1803",
+      "name": "清水建設"
+    },
+    {
+      "price": 1857.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "1966",
-      "name": "高田工業所"
+      "code": "1807",
+      "name": "佐藤渡辺"
     },
     {
-      "price": 2967.0,
+      "price": 427.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "1850",
+      "name": "南海辰村建設"
+    },
+    {
+      "price": 1441.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "1893",
+      "name": "五洋建設"
+    },
+    {
+      "price": 1357.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "192A",
+      "name": "インテグループ"
+    },
+    {
+      "price": 1855.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "1960",
+      "name": "サンテック"
+    },
+    {
+      "price": 3990.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2004",
+      "name": "昭和産業"
+    },
+    {
+      "price": 3070.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "211A",
+      "name": "カドス・コーポレーション"
+    },
+    {
+      "price": 4050.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2121",
+      "name": "ＭＩＸＩ"
+    },
+    {
+      "price": 1298.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "2122",
+      "name": "インタースペース"
+    },
+    {
+      "price": 228.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2183",
+      "name": "リニカル"
+    },
+    {
+      "price": 779.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "2311",
+      "name": "エプコ"
+    },
+    {
+      "price": 129.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2667",
+      "name": "イメージ　ワン"
+    },
+    {
+      "price": 3268.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2670",
+      "name": "エービーシー・マート"
+    },
+    {
+      "price": 1163.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2752",
+      "name": "フジオフードグループ本社"
+    },
+    {
+      "price": 4285.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2760",
+      "name": "東京エレクトロン　デバイス"
+    },
+    {
+      "price": 745.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "2877",
+      "name": "日東ベスト"
+    },
+    {
+      "price": 2022.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2882",
+      "name": "イートアンドホールディングス"
+    },
+    {
+      "price": 4750.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "2892",
+      "name": "日本食品化工"
+    },
+    {
+      "price": 2094.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2915",
+      "name": "ケンコーマヨネーズ"
+    },
+    {
+      "price": 1960.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "2922",
+      "name": "なとり"
+    },
+    {
+      "price": 104.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "3071",
+      "name": "ストリーム"
+    },
+    {
+      "price": 1444.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3173",
+      "name": "Ｃｏｍｉｎｉｘ"
+    },
+    {
+      "price": 662.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3326",
+      "name": "ランシステム"
+    },
+    {
+      "price": 386.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3415",
+      "name": "ＴＯＫＹＯ　ＢＡＳＥ"
+    },
+    {
+      "price": 3305.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3449",
+      "name": "テクノフレックス"
+    },
+    {
+      "price": 3340.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3513",
+      "name": "イチカワ"
+    },
+    {
+      "price": 1431.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3524",
+      "name": "日東製網"
+    },
+    {
+      "price": 504.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3565",
+      "name": "アセンテック"
+    },
+    {
+      "price": 172.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3624",
+      "name": "アクセルマーク"
+    },
+    {
+      "price": 4288.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3626",
+      "name": "ＴＩＳＩ"
+    },
+    {
+      "price": 5160.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3636",
+      "name": "三菱総合研究所"
+    },
+    {
+      "price": 958.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3661",
+      "name": "エムアップホールディングス"
+    },
+    {
+      "price": 409.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3665",
+      "name": "エニグモ"
+    },
+    {
+      "price": 1192.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3697",
+      "name": "ＳＨＩＦＴ"
+    },
+    {
+      "price": 292.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3726",
+      "name": "フォーシーズＨＤ"
+    },
+    {
+      "price": 1118.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3791",
+      "name": "ＩＧポート"
+    },
+    {
+      "price": 2242.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3914",
+      "name": "ＪＩＧ－ＳＡＷ"
+    },
+    {
+      "price": 2150.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3915",
+      "name": "テラスカイ"
+    },
+    {
+      "price": 434.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "3926",
+      "name": "オープンドア"
+    },
+    {
+      "price": 2302.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3934",
+      "name": "ベネフィットジャパン"
+    },
+    {
+      "price": 3100.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3944",
+      "name": "古林紙工"
+    },
+    {
+      "price": 737.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "3967",
+      "name": "エルテス"
+    },
+    {
+      "price": 1396.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4008",
+      "name": "住友精化"
+    },
+    {
+      "price": 5680.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4025",
+      "name": "多木化学"
+    },
+    {
+      "price": 3009.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4061",
+      "name": "デンカ"
+    },
+    {
+      "price": 2035.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4094",
+      "name": "日本化学産業"
+    },
+    {
+      "price": 1800.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4095",
+      "name": "日本パーカライジング"
+    },
+    {
+      "price": 2231.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4099",
+      "name": "四国化成ホールディングス"
+    },
+    {
+      "price": 1082.0,
       "ichimoku": true,
       "macd_event": "0ライン上でGC",
-      "code": "2175",
-      "name": "エス・エム・エス"
+      "code": "4174",
+      "name": "アピリッツ"
     },
     {
-      "price": 843.0,
+      "price": 6150.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4216",
+      "name": "旭有機材"
+    },
+    {
+      "price": 3475.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "421A",
+      "name": "ムービン・ストラテジック・キャリア"
+    },
+    {
+      "price": 1218.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "4234",
+      "name": "サンエー化研"
+    },
+    {
+      "price": 2327.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "2179",
-      "name": "成学社"
+      "code": "4310",
+      "name": "ドリームインキュベータ"
+    },
+    {
+      "price": 1081.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4335",
+      "name": "ＩＰＳホールディングス"
+    },
+    {
+      "price": 806.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4345",
+      "name": "シーティーエス"
+    },
+    {
+      "price": 2566.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "4377",
+      "name": "ワンキャリア"
+    },
+    {
+      "price": 1387.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4412",
+      "name": "サイエンスアーツ"
+    },
+    {
+      "price": 2789.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4462",
+      "name": "石原ケミカル"
+    },
+    {
+      "price": 2544.5,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4543",
+      "name": "テルモ"
+    },
+    {
+      "price": 1339.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4577",
+      "name": "ダイト"
+    },
+    {
+      "price": 161.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "4586",
+      "name": "メドレックス"
+    },
+    {
+      "price": 28.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4597",
+      "name": "ソレイジア・ファーマ"
+    },
+    {
+      "price": 119.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4598",
+      "name": "Ｄｅｌｔａ－Ｆｌｙ　Ｐｈａｒｍａ"
+    },
+    {
+      "price": 4855.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4686",
+      "name": "ジャストシステム"
+    },
+    {
+      "price": 1530.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4754",
+      "name": "トスネット"
+    },
+    {
+      "price": 3410.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "4816",
+      "name": "東映アニメーション"
+    },
+    {
+      "price": 5400.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4975",
+      "name": "ＪＣＵ"
+    },
+    {
+      "price": 1799.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "4992",
+      "name": "北興化学工業"
+    },
+    {
+      "price": 2926.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "5018",
+      "name": "ＭＯＲＥＳＣＯ"
+    },
+    {
+      "price": 1722.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "523A",
+      "name": "セイワホールディングス"
+    },
+    {
+      "price": 7970.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "5261",
+      "name": "リソルホールディングス"
+    },
+    {
+      "price": 5050.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "5302",
+      "name": "日本カーボン"
+    },
+    {
+      "price": 6690.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "558A",
+      "name": "ＳＱＵＥＥＺＥ"
+    },
+    {
+      "price": 872.0,
+      "ichimoku": true,
+      "macd_event": "0ライン上でGC",
+      "code": "5697",
+      "name": "サンユウ"
+    },
+    {
+      "price": 3540.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "5857",
+      "name": "ＡＲＥホールディングス"
+    },
+    {
+      "price": 1165.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "590A",
+      "name": "ギフティグループ"
+    },
+    {
+      "price": 2126.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "5915",
+      "name": "駒井ハルテック"
+    },
+    {
+      "price": 1170.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "5965",
+      "name": "フジマック"
+    },
+    {
+      "price": 605.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "5973",
+      "name": "トーアミ"
+    },
+    {
+      "price": 1707.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "5981",
+      "name": "東京製綱"
+    },
+    {
+      "price": 970.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6063",
+      "name": "日本エマージェンシーアシスタンス"
+    },
+    {
+      "price": 2546.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6144",
+      "name": "西部電機"
+    },
+    {
+      "price": 1020.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6161",
+      "name": "エスティック"
+    },
+    {
+      "price": 864.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6194",
+      "name": "アトラエ"
+    },
+    {
+      "price": 1586.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6247",
+      "name": "日阪製作所"
+    },
+    {
+      "price": 3025.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6266",
+      "name": "タツモ"
+    },
+    {
+      "price": 1474.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6272",
+      "name": "レオン自動機"
+    },
+    {
+      "price": 64950.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6273",
+      "name": "ＳＭＣ"
+    },
+    {
+      "price": 5277.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6302",
+      "name": "住友重機械工業"
+    },
+    {
+      "price": 2484.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6332",
+      "name": "月島ホールディングス"
+    },
+    {
+      "price": 346.3999938964844,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6472",
+      "name": "ＮＴＮ"
+    },
+    {
+      "price": 3349.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6479",
+      "name": "ミネベアミツミ"
+    },
+    {
+      "price": 1355.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6497",
+      "name": "ハマイ"
+    },
+    {
+      "price": 5599.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "6501",
+      "name": "日立製作所"
+    },
+    {
+      "price": 4089.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6506",
+      "name": "安川電機"
+    },
+    {
+      "price": 4905.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6516",
+      "name": "山洋電気"
+    },
+    {
+      "price": 3055.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6521",
+      "name": "オキサイド"
+    },
+    {
+      "price": 1859.5,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6526",
+      "name": "ソシオネクスト"
+    },
+    {
+      "price": 1223.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6543",
+      "name": "日宣"
+    },
+    {
+      "price": 524.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6555",
+      "name": "ＭＳ＆Ｃｏｎｓｕｌｔｉｎｇ"
+    },
+    {
+      "price": 1198.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6644",
+      "name": "大崎電気工業"
+    },
+    {
+      "price": 2439.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6703",
+      "name": "沖電気工業"
+    },
+    {
+      "price": 11220.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "6736",
+      "name": "サン電子"
+    },
+    {
+      "price": 1935.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6750",
+      "name": "エレコム"
+    },
+    {
+      "price": 2591.5,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6762",
+      "name": "ＴＤＫ"
+    },
+    {
+      "price": 10810.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6787",
+      "name": "メイコー"
+    },
+    {
+      "price": 23900.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6806",
+      "name": "ヒロセ電機"
+    },
+    {
+      "price": 3025.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6823",
+      "name": "リオン"
+    },
+    {
+      "price": 4519.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6841",
+      "name": "横河電機"
+    },
+    {
+      "price": 6800.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6855",
+      "name": "日本電子材料"
+    },
+    {
+      "price": 777.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6858",
+      "name": "小野測器"
+    },
+    {
+      "price": 3980.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6859",
+      "name": "エスペック"
+    },
+    {
+      "price": 2911.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6928",
+      "name": "エノモト"
+    },
+    {
+      "price": 7220.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6951",
+      "name": "日本電子"
+    },
+    {
+      "price": 2194.5,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "6952",
+      "name": "カシオ計算機"
+    },
+    {
+      "price": 5712.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6954",
+      "name": "ファナック"
+    },
+    {
+      "price": 727.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6958",
+      "name": "日本シイエムケイ"
+    },
+    {
+      "price": 9270.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6961",
+      "name": "エンプラス"
+    },
+    {
+      "price": 586.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6982",
+      "name": "リード"
+    },
+    {
+      "price": 3075.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "6998",
+      "name": "日本タングステン"
+    },
+    {
+      "price": 2138.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6999",
+      "name": "ＫＯＡ"
+    },
+    {
+      "price": 575.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7044",
+      "name": "ピアラ"
+    },
+    {
+      "price": 2406.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7073",
+      "name": "ジェイック"
+    },
+    {
+      "price": 913.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7246",
+      "name": "プレス工業"
+    },
+    {
+      "price": 1160.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7409",
+      "name": "ＡｅｒｏＥｄｇｅ"
+    },
+    {
+      "price": 1768.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7438",
+      "name": "コンドーテック"
+    },
+    {
+      "price": 4375.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7446",
+      "name": "東北化学薬品"
+    },
+    {
+      "price": 885.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7486",
+      "name": "サンリン"
+    },
+    {
+      "price": 397.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "7538",
+      "name": "大水"
+    },
+    {
+      "price": 3895.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7609",
+      "name": "ダイトロン"
+    },
+    {
+      "price": 1611.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7613",
+      "name": "シークス"
+    },
+    {
+      "price": 1394.5,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "7649",
+      "name": "スギホールディングス"
+    },
+    {
+      "price": 2788.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "7674",
+      "name": "ＮＡＴＴＹ　ＳＷＡＮＫＹホールディングス"
+    },
+    {
+      "price": 2794.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7677",
+      "name": "ヤシマキザイ"
+    },
+    {
+      "price": 466.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7687",
+      "name": "ミクリード"
+    },
+    {
+      "price": 2773.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7723",
+      "name": "愛知時計電機"
+    },
+    {
+      "price": 24770.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7741",
+      "name": "ＨＯＹＡ"
+    },
+    {
+      "price": 755.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7774",
+      "name": "ジャパン・ティッシュエンジニアリング"
+    },
+    {
+      "price": 190.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7776",
+      "name": "セルシード"
+    },
+    {
+      "price": 378.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7777",
+      "name": "スリー・ディー・マトリックス"
+    },
+    {
+      "price": 2082.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "7780",
+      "name": "メニコン"
+    },
+    {
+      "price": 635.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7805",
+      "name": "プリントネット"
+    },
+    {
+      "price": 2367.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7811",
+      "name": "中本パックス"
+    },
+    {
+      "price": 282.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7859",
+      "name": "アルメディオ"
     },
     {
       "price": 209.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "2183",
-      "name": "リニカル"
+      "code": "7919",
+      "name": "野崎印刷紙業"
     },
     {
-      "price": 4320.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "2325",
-      "name": "ＮＪＳ"
-    },
-    {
-      "price": 518.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "2404",
-      "name": "鉄人化ホールディングス"
-    },
-    {
-      "price": 668.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "2425",
-      "name": "ケアサービス"
-    },
-    {
-      "price": 99.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "2667",
-      "name": "イメージ　ワン"
-    },
-    {
-      "price": 7700.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "2805",
-      "name": "ヱスビー食品"
-    },
-    {
-      "price": 789.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "286A",
-      "name": "ユカリア"
-    },
-    {
-      "price": 845.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "2927",
-      "name": "ＡＦＣ－ＨＤアムスライフサイエンス"
-    },
-    {
-      "price": 3035.0,
+      "price": 1908.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "3040",
-      "name": "ソリトンシステムズ"
+      "code": "8051",
+      "name": "山善"
     },
     {
-      "price": 1880.0,
+      "price": 1995.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "304A",
-      "name": "フォルシア"
+      "code": "8076",
+      "name": "カノークス"
     },
     {
-      "price": 409.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "3054",
-      "name": "ハイパー"
-    },
-    {
-      "price": 922.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "3361",
-      "name": "トーエル"
-    },
-    {
-      "price": 2161.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "3388",
-      "name": "明治電機工業"
-    },
-    {
-      "price": 3120.0,
+      "price": 2323.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "3393",
-      "name": "スターティアホールディングス"
+      "code": "8084",
+      "name": "ＲＹＯＤＥＮ"
     },
     {
-      "price": 1637.0,
+      "price": 4615.0,
       "ichimoku": false,
       "macd_event": "0ライン上でGC",
-      "code": "3539",
-      "name": "ＪＭホールディングス"
-    },
-    {
-      "price": 629.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "3566",
-      "name": "ユニフォームネクスト"
-    },
-    {
-      "price": 164.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "3624",
-      "name": "アクセルマーク"
+      "code": "8085",
+      "name": "ナラサキ産業"
     },
     {
       "price": 979.0,
       "ichimoku": true,
-      "macd_event": "",
-      "code": "3641",
-      "name": "パピレス"
-    },
-    {
-      "price": 1212.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "3836",
-      "name": "アバントグループ"
-    },
-    {
-      "price": 1499.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "3931",
-      "name": "バリューゴルフ"
-    },
-    {
-      "price": 1715.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4100",
-      "name": "戸田工業"
-    },
-    {
-      "price": 5110.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "415A",
-      "name": "ＧＭＯ　ＴＥＣＨホールディングス"
-    },
-    {
-      "price": 7624.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4203",
-      "name": "住友ベークライト"
-    },
-    {
-      "price": 523.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4287",
-      "name": "ジャストプランニング"
-    },
-    {
-      "price": 894.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "4341",
-      "name": "西菱電機"
-    },
-    {
-      "price": 778.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4351",
-      "name": "山田再生系債権回収総合事務所"
-    },
-    {
-      "price": 3165.0,
-      "ichimoku": false,
       "macd_event": "0ライン上でGC",
-      "code": "4434",
-      "name": "サーバーワークス"
+      "code": "8103",
+      "name": "明和産業"
     },
     {
-      "price": 2743.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4462",
-      "name": "石原ケミカル"
-    },
-    {
-      "price": 29.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4597",
-      "name": "ソレイジア・ファーマ"
-    },
-    {
-      "price": 150.0,
+      "price": 2553.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "4615",
-      "name": "神東塗料"
+      "code": "8160",
+      "name": "木曽路"
     },
     {
-      "price": 4080.0,
+      "price": 797.0,
       "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "4624",
-      "name": "イサム塗料"
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "8914",
+      "name": "エリアリンク"
     },
     {
-      "price": 5047.0,
+      "price": 3721.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "4631",
-      "name": "ＤＩＣ"
+      "code": "9142",
+      "name": "九州旅客鉄道"
     },
     {
-      "price": 10605.0,
+      "price": 1610.0,
       "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "4716",
-      "name": "日本オラクル"
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "9249",
+      "name": "日本エコシステム"
     },
     {
-      "price": 220.0,
+      "price": 3850.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "4766",
-      "name": "ピーエイ"
+      "code": "9267",
+      "name": "Ｇｅｎｋｙ　ＤｒｕｇＳｔｏｒｅｓ"
     },
     {
-      "price": 2524.0,
+      "price": 828.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "476A",
-      "name": "辻・本郷ＩＴコンサルティング"
+      "code": "9273",
+      "name": "コーア商事ホールディングス"
     },
     {
-      "price": 141.0,
+      "price": 4000.0,
       "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "4891",
-      "name": "ティムス"
-    },
-    {
-      "price": 1069.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "4997",
-      "name": "日本農薬"
-    },
-    {
-      "price": 588.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "5138",
-      "name": "Ｒｅｂａｓｅ"
-    },
-    {
-      "price": 915.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "5246",
-      "name": "ＥＬＥＭＥＮＴＳ"
-    },
-    {
-      "price": 3410.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "5572",
-      "name": "Ｒｉｄｇｅ－ｉ"
-    },
-    {
-      "price": 940.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "5817",
-      "name": "ＪＭＡＣＳ"
-    },
-    {
-      "price": 1386.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "5867",
-      "name": "エスネットワークス"
-    },
-    {
-      "price": 857.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "5936",
-      "name": "東洋シヤッター"
-    },
-    {
-      "price": 606.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "5973",
-      "name": "トーアミ"
-    },
-    {
-      "price": 14650.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "5983",
-      "name": "イワブチ"
-    },
-    {
-      "price": 3015.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "5998",
-      "name": "アドバネクス"
-    },
-    {
-      "price": 259.0,
-      "ichimoku": true,
       "macd_event": "GC・0ライン同日上抜け",
-      "code": "6049",
-      "name": "イトクロ"
+      "code": "9362",
+      "name": "兵機海運"
     },
     {
-      "price": 1092.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "6140",
-      "name": "旭ダイヤモンド工業"
-    },
-    {
-      "price": 587.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "6165",
-      "name": "パンチ工業"
-    },
-    {
-      "price": 5413.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "6324",
-      "name": "ハーモニック・ドライブ・システムズ"
-    },
-    {
-      "price": 413.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "6325",
-      "name": "タカキタ"
-    },
-    {
-      "price": 1176.0,
+      "price": 2609.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "6458",
-      "name": "新晃工業"
+      "code": "9408",
+      "name": "ＢＳＮメディアホールディングス"
     },
     {
-      "price": 3216.0,
+      "price": 486.3999938964844,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "6479",
-      "name": "ミネベアミツミ"
+      "code": "9501",
+      "name": "東京電力ホールディングス"
     },
     {
-      "price": 1476.0,
+      "price": 1532.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "6480",
-      "name": "日本トムソン"
+      "code": "9687",
+      "name": "ＫＳＫ"
     },
     {
-      "price": 1245.0,
+      "price": 1261.0,
       "ichimoku": true,
       "macd_event": "",
-      "code": "6513",
-      "name": "オリジン"
+      "code": "9716",
+      "name": "乃村工藝社"
     },
     {
-      "price": 1880.0,
+      "price": 2897.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "6594",
-      "name": "ニデック"
+      "code": "9722",
+      "name": "藤田観光"
     },
     {
-      "price": 959.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "6629",
-      "name": "テクノホライゾン"
-    },
-    {
-      "price": 148.0,
+      "price": 1949.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "6721",
-      "name": "ウインテスト"
+      "code": "9726",
+      "name": "ＫＮＴ－ＣＴホールディングス"
     },
     {
-      "price": 2431.0,
+      "price": 4375.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9746",
+      "name": "ＴＫＣ"
+    },
+    {
+      "price": 2760.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9755",
+      "name": "応用地質"
+    },
+    {
+      "price": 2389.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9761",
+      "name": "東海リース"
+    },
+    {
+      "price": 1745.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9882",
+      "name": "イエローハット"
+    },
+    {
+      "price": 1229.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
-      "code": "6807",
-      "name": "日本航空電子工業"
-    },
-    {
-      "price": 1088.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "6882",
-      "name": "三社電機製作所"
-    },
-    {
-      "price": 3050.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "6914",
-      "name": "オプテックスグループ"
-    },
-    {
-      "price": 2183.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "6965",
-      "name": "浜松ホトニクス"
-    },
-    {
-      "price": 2094.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "6996",
-      "name": "ニチコン"
-    },
-    {
-      "price": 910.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "7090",
-      "name": "リグア"
-    },
-    {
-      "price": 600.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "7213",
-      "name": "レシップホールディングス"
-    },
-    {
-      "price": 114.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "7238",
-      "name": "曙ブレーキ工業"
-    },
-    {
-      "price": 1147.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "7284",
-      "name": "盟和産業"
-    },
-    {
-      "price": 959.0,
-      "ichimoku": true,
-      "macd_event": "GC・0ライン同日上抜け",
-      "code": "7345",
-      "name": "アイ・パートナーズフィナンシャル"
-    },
-    {
-      "price": 1794.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "7434",
-      "name": "オータケ"
-    },
-    {
-      "price": 1372.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "7670",
-      "name": "オーウエル"
-    },
-    {
-      "price": 2936.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "7713",
-      "name": "シグマ光機"
-    },
-    {
-      "price": 208.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "7776",
-      "name": "セルシード"
-    },
-    {
-      "price": 496.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "7896",
-      "name": "セブン工業"
-    },
-    {
-      "price": 11200.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "7932",
-      "name": "ニッピ"
-    },
-    {
-      "price": 597.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "7939",
-      "name": "研創"
-    },
-    {
-      "price": 6310.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "7995",
-      "name": "バルカー"
-    },
-    {
-      "price": 780.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "8104",
-      "name": "クワザワホールディングス"
-    },
-    {
-      "price": 57.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "8105",
-      "name": "Ｂｉｔｃｏｉｎ　Ｊａｐａｎ"
-    },
-    {
-      "price": 4100.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "8137",
-      "name": "サンワテクノス"
-    },
-    {
-      "price": 1375.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "8147",
-      "name": "トミタ"
-    },
-    {
-      "price": 4540.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "8159",
-      "name": "立花エレテック"
-    },
-    {
-      "price": 357.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "8260",
-      "name": "井筒屋"
-    },
-    {
-      "price": 41.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "8783",
-      "name": "ａｂｃ"
-    },
-    {
-      "price": 3155.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "9057",
-      "name": "遠州トラック"
-    },
-    {
-      "price": 3714.0,
-      "ichimoku": false,
-      "macd_event": "0ライン上でGC",
-      "code": "9201",
-      "name": "日本航空"
-    },
-    {
-      "price": 1970.0,
-      "ichimoku": true,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "9361",
-      "name": "伏木海陸運送"
-    },
-    {
-      "price": 2049.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "9367",
-      "name": "大東港運"
-    },
-    {
-      "price": 528.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "9445",
-      "name": "フォーバルテレコム"
-    },
-    {
-      "price": 1942.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "9640",
-      "name": "セゾンテクノロジー"
-    },
-    {
-      "price": 2186.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "9692",
-      "name": "シーイーシー"
-    },
-    {
-      "price": 5130.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "9701",
-      "name": "東京會舘"
-    },
-    {
-      "price": 1437.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "9890",
-      "name": "マキヤ"
-    },
-    {
-      "price": 475.0,
-      "ichimoku": true,
-      "macd_event": "",
-      "code": "9929",
-      "name": "平和紙業"
-    },
-    {
-      "price": 1073.0,
-      "ichimoku": false,
-      "macd_event": "GC後の0ライン上抜け",
-      "code": "9976",
-      "name": "セキチュー"
+      "code": "9932",
+      "name": "杉本商事"
     }
   ]
 }
