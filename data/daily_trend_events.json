@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-17",
-  "checked": 3580,
+  "checked": 3616,
   "target": 3689,
   "rows": [
     {
@@ -674,6 +674,13 @@
       "macd_event": "",
       "code": "6332",
       "name": "月島ホールディングス"
+    },
+    {
+      "price": 6060.0,
+      "ichimoku": false,
+      "macd_event": "0ライン上でGC",
+      "code": "6346",
+      "name": "キクカワエンタープライズ"
     },
     {
       "price": 346.3999938964844,
