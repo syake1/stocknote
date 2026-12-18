@@ -1,61 +1,61 @@
 {
-  "price_session": "2026-12-17",
-  "checked": 3683,
+  "price_session": "2026-12-18",
+  "checked": 3647,
   "target": 3689,
   "rows": [
     {
+      "code": "7956",
+      "name": "ピジョン",
+      "price": 2219.5,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 2198.0,
+      "recent_low_distance_pct": 0.9686866411353856,
+      "average_turnover_20d": 1923439982.5,
+      "liquidity_note": "20日平均概算売買代金 19.23億円",
+      "fundamental_available": 7
+    },
+    {
+      "code": "2702",
+      "name": "日本マクドナルドホールディングス",
+      "price": 9570.0,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 9423.0,
+      "recent_low_distance_pct": 1.53605015673981,
+      "average_turnover_20d": 11054273930.0,
+      "liquidity_note": "20日平均概算売買代金 110.54億円",
+      "fundamental_available": 7
+    },
+    {
+      "code": "9706",
+      "name": "日本空港ビルデング",
+      "price": 6417.0,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 6252.0,
+      "recent_low_distance_pct": 2.5712949976624544,
+      "average_turnover_20d": 3380108205.0,
+      "liquidity_note": "20日平均概算売買代金 33.80億円",
+      "fundamental_available": 7
+    },
+    {
       "code": "4503",
       "name": "アステラス製薬",
-      "price": 2635.0,
+      "price": 2678.5,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
       "recent_low": 2591.5,
-      "recent_low_distance_pct": 1.6508538899430714,
-      "average_turnover_20d": 20996185095.0,
-      "liquidity_note": "20日平均概算売買代金 209.96億円",
+      "recent_low_distance_pct": 3.2480866156430865,
+      "average_turnover_20d": 21975248247.5,
+      "liquidity_note": "20日平均概算売買代金 219.75億円",
       "fundamental_available": 7
     },
     {
-      "code": "9536",
-      "name": "西部ガスホールディングス",
-      "price": 2689.0,
+      "code": "4661",
+      "name": "オリエンタルランド",
+      "price": 3526.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2657.0,
-      "recent_low_distance_pct": 1.1900334696913317,
-      "average_turnover_20d": 289953295.0,
-      "liquidity_note": "20日平均概算売買代金 2.90億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "9843",
-      "name": "ニトリホールディングス",
-      "price": 3356.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 3257.0,
-      "recent_low_distance_pct": 2.9499404052443334,
-      "average_turnover_20d": 8456297515.0,
-      "liquidity_note": "20日平均概算売買代金 84.56億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "3064",
-      "name": "ＭｏｎｏｔａＲＯ",
-      "price": 2347.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2280.0,
-      "recent_low_distance_pct": 2.8547081380485673,
-      "average_turnover_20d": 3714053025.0,
-      "liquidity_note": "20日平均概算売買代金 37.14億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "7309",
-      "name": "シマノ",
-      "price": 20630.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 20210.0,
-      "recent_low_distance_pct": 2.0358700920988904,
-      "average_turnover_20d": 5456269700.0,
-      "liquidity_note": "20日平均概算売買代金 54.56億円",
+      "recent_low": 3432.0,
+      "recent_low_distance_pct": 2.665910380034031,
+      "average_turnover_20d": 20990877375.0,
+      "liquidity_note": "20日平均概算売買代金 209.91億円",
       "fundamental_available": 7
     }
   ]
