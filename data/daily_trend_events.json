@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-18",
-  "checked": 3580,
+  "checked": 3617,
   "target": 3689,
   "rows": [
     {
@@ -1066,6 +1066,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "7841",
       "name": "遠藤製作所"
+    },
+    {
+      "price": 1280.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "7857",
+      "name": "セキ"
     },
     {
       "price": 597.0,
