@@ -1,269 +1,109 @@
 {
-  "price_session": "2026-12-21",
-  "checked": 3663,
+  "price_session": "2026-12-22",
+  "checked": 3630,
   "target": 3689,
   "rows": [
     {
-      "price": 2121.0,
-      "low": 2111.0,
-      "bb_lower": 2118.7722366487537,
-      "average_turnover_20d": 145169460.0,
-      "code": "1379",
-      "name": "ホクト"
-    },
-    {
-      "price": 2919.0,
+      "price": 2921.0,
       "low": 2911.0,
-      "bb_lower": 2933.1728644624077,
-      "average_turnover_20d": 574356380.0,
+      "bb_lower": 2922.02964486327,
+      "average_turnover_20d": 563085430.0,
       "code": "2001",
       "name": "ニップン"
     },
     {
-      "price": 2340.0,
-      "low": 2325.5,
-      "bb_lower": 2335.046304241992,
-      "average_turnover_20d": 2701915620.0,
-      "code": "2002",
-      "name": "日清製粉グループ本社"
+      "price": 3232.0,
+      "low": 3187.0,
+      "bb_lower": 3213.275429828823,
+      "average_turnover_20d": 1741707420.0,
+      "code": "2670",
+      "name": "エービーシー・マート"
     },
     {
-      "price": 3930.0,
-      "low": 3900.0,
-      "bb_lower": 3945.0472075009507,
-      "average_turnover_20d": 259615200.0,
-      "code": "2004",
-      "name": "昭和産業"
-    },
-    {
-      "price": 4283.0,
-      "low": 4190.0,
-      "bb_lower": 4196.011563791087,
-      "average_turnover_20d": 3772463575.0,
-      "code": "2579",
-      "name": "コカ・コーラ　ボトラーズジャパンホールディングス"
-    },
-    {
-      "price": 5174.0,
-      "low": 5120.0,
-      "bb_lower": 5140.473400105369,
-      "average_turnover_20d": 4543583340.0,
-      "code": "2587",
-      "name": "サントリービバレッジ＆フード"
-    },
-    {
-      "price": 2057.0,
-      "low": 2047.0,
-      "bb_lower": 2073.909067463469,
-      "average_turnover_20d": 389824780.0,
-      "code": "2602",
-      "name": "日清オイリオグループ"
-    },
-    {
-      "price": 1290.0,
-      "low": 1276.0,
-      "bb_lower": 1281.8616012181037,
-      "average_turnover_20d": 1855300.0,
-      "code": "2668",
-      "name": "タビオ"
-    },
-    {
-      "price": 9575.0,
-      "low": 9433.0,
-      "bb_lower": 9455.455667378625,
-      "average_turnover_20d": 11323515400.0,
-      "code": "2702",
-      "name": "日本マクドナルドホールディングス"
-    },
-    {
-      "price": 481.0,
-      "low": 476.0,
-      "bb_lower": 476.1405831379493,
-      "average_turnover_20d": 1794625.0,
-      "code": "2789",
-      "name": "カルラ"
-    },
-    {
-      "price": 4703.0,
-      "low": 4667.0,
-      "bb_lower": 4694.318029147014,
-      "average_turnover_20d": 2108366350.0,
-      "code": "2809",
-      "name": "キユーピー"
-    },
-    {
-      "price": 3305.0,
-      "low": 3140.0,
-      "bb_lower": 3299.227225912185,
-      "average_turnover_20d": 163866075.0,
-      "code": "3001",
-      "name": "片倉工業"
-    },
-    {
-      "price": 2335.5,
-      "low": 2314.0,
-      "bb_lower": 2315.854118831534,
-      "average_turnover_20d": 3791867040.0,
-      "code": "3064",
-      "name": "ＭｏｎｏｔａＲＯ"
-    },
-    {
-      "price": 3080.0,
-      "low": 3075.0,
-      "bb_lower": 3090.9038463500583,
-      "average_turnover_20d": 8830475.0,
+      "price": 3085.0,
+      "low": 3050.0,
+      "bb_lower": 3086.6610210190825,
+      "average_turnover_20d": 10154275.0,
       "code": "3068",
       "name": "ＷＤＩ"
     },
     {
-      "price": 947.0,
-      "low": 942.0,
-      "bb_lower": 949.7257150846916,
-      "average_turnover_20d": 1658025.0,
+      "price": 1134.0,
+      "low": 1123.0,
+      "bb_lower": 1128.133143543307,
+      "average_turnover_20d": 3437333280.0,
+      "code": "3092",
+      "name": "ＺＯＺＯ"
+    },
+    {
+      "price": 941.0,
+      "low": 937.0,
+      "bb_lower": 946.2227340480249,
+      "average_turnover_20d": 1958245.0,
       "code": "3223",
       "name": "エスエルディー"
     },
     {
-      "price": 1834.0,
-      "low": 1823.0,
-      "bb_lower": 1835.793340311303,
-      "average_turnover_20d": 104301280.0,
-      "code": "3843",
-      "name": "フリービット"
+      "price": 2346.0,
+      "low": 2329.0,
+      "bb_lower": 2339.638601652987,
+      "average_turnover_20d": 288804525.0,
+      "code": "4027",
+      "name": "テイカ"
     },
     {
-      "price": 1514.0,
-      "low": 1493.0,
-      "bb_lower": 1493.207052411547,
-      "average_turnover_20d": 183398615.0,
-      "code": "3950",
-      "name": "ザ・パック"
-    },
-    {
-      "price": 1939.5,
-      "low": 1926.0,
-      "bb_lower": 1933.941611090272,
-      "average_turnover_20d": 454129875.0,
-      "code": "417A",
-      "name": "ブルーゾーンホールディングス"
-    },
-    {
-      "price": 515.0,
-      "low": 503.0,
-      "bb_lower": 507.40099012327585,
-      "average_turnover_20d": 18853990.0,
-      "code": "4350",
-      "name": "メディカルシステムネットワーク"
-    },
-    {
-      "price": 1405.5,
-      "low": 1400.0,
-      "bb_lower": 1408.2551908020228,
-      "average_turnover_20d": 848946442.5,
+      "price": 1412.5,
+      "low": 1403.5,
+      "bb_lower": 1404.3219414333607,
+      "average_turnover_20d": 847769530.0,
       "code": "4927",
       "name": "ポーラ・オルビスホールディングス"
     },
     {
-      "price": 1119.0,
+      "price": 260.0,
+      "low": 260.0,
+      "bb_lower": 260.5003847988434,
+      "average_turnover_20d": 14423730.0,
+      "code": "6538",
+      "name": "ディスラプターズ"
+    },
+    {
+      "price": 1122.0,
       "low": 1110.0,
-      "bb_lower": 1112.9318754765313,
-      "average_turnover_20d": 11121755.0,
+      "bb_lower": 1113.251242741736,
+      "average_turnover_20d": 11654755.0,
       "code": "6554",
       "name": "エスユーエス"
     },
     {
-      "price": 1026.0,
-      "low": 1019.0,
-      "bb_lower": 1020.919892676904,
-      "average_turnover_20d": 204235120.0,
-      "code": "7085",
-      "name": "カーブスホールディングス"
-    },
-    {
-      "price": 531.0,
-      "low": 516.0,
-      "bb_lower": 523.7124640009977,
-      "average_turnover_20d": 3769760.0,
+      "price": 527.0,
+      "low": 521.0,
+      "bb_lower": 524.2259472873592,
+      "average_turnover_20d": 3813155.0,
       "code": "7111",
       "name": "ＩＮＥＳＴ"
     },
     {
-      "price": 11630.0,
-      "low": 11585.0,
-      "bb_lower": 11676.003391591936,
-      "average_turnover_20d": 8635775450.0,
-      "code": "7550",
-      "name": "ゼンショーホールディングス"
-    },
-    {
-      "price": 2062.5,
-      "low": 2033.0,
-      "bb_lower": 2052.0716931705765,
-      "average_turnover_20d": 791592037.5,
-      "code": "7846",
-      "name": "パイロットコーポレーション"
-    },
-    {
-      "price": 2440.0,
-      "low": 2418.0,
-      "bb_lower": 2422.7447695391993,
-      "average_turnover_20d": 134993980.0,
-      "code": "8131",
-      "name": "ミツウロコグループホールディングス"
-    },
-    {
-      "price": 4365.0,
-      "low": 4225.0,
-      "bb_lower": 4269.63552257337,
-      "average_turnover_20d": 576322025.0,
-      "code": "8173",
-      "name": "Ｊｏｓｈｉｎ"
-    },
-    {
-      "price": 3900.0,
+      "price": 3870.0,
       "low": 3870.0,
-      "bb_lower": 3888.8203268828547,
-      "average_turnover_20d": 409715925.0,
+      "bb_lower": 3872.105640559521,
+      "average_turnover_20d": 406922675.0,
       "code": "8218",
       "name": "コメリ"
     },
     {
-      "price": 1386.0,
-      "low": 1377.0,
-      "bb_lower": 1380.5239218020195,
-      "average_turnover_20d": 234457105.0,
-      "code": "8255",
-      "name": "アクシアル　リテイリング"
-    },
-    {
-      "price": 484.0,
-      "low": 478.0,
-      "bb_lower": 482.6163715542549,
-      "average_turnover_20d": 323519020.0,
+      "price": 494.0,
+      "low": 475.0,
+      "bb_lower": 480.4501092451765,
+      "average_turnover_20d": 306455995.0,
       "code": "9204",
       "name": "スカイマーク"
     },
     {
-      "price": 2646.0,
-      "low": 2625.0,
-      "bb_lower": 2649.027265988553,
-      "average_turnover_20d": 299587640.0,
-      "code": "9536",
-      "name": "西部ガスホールディングス"
-    },
-    {
-      "price": 6294.0,
-      "low": 6223.0,
-      "bb_lower": 6359.5938604006515,
-      "average_turnover_20d": 3300587360.0,
-      "code": "9706",
-      "name": "日本空港ビルデング"
-    },
-    {
-      "price": 3640.0,
-      "low": 3620.0,
-      "bb_lower": 3621.615523469728,
-      "average_turnover_20d": 9210800.0,
+      "price": 3590.0,
+      "low": 3590.0,
+      "bb_lower": 3609.7218554102838,
+      "average_turnover_20d": 9147950.0,
       "code": "9913",
       "name": "日邦産業"
     }
