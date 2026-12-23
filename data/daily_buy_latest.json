@@ -1,62 +1,6 @@
 {
-  "price_session": "2026-12-22",
-  "checked": 3653,
+  "price_session": "2026-12-23",
+  "checked": 3664,
   "target": 3689,
-  "rows": [
-    {
-      "code": "7956",
-      "name": "ピジョン",
-      "price": 2207.5,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2198.0,
-      "recent_low_distance_pct": 0.4303510758776885,
-      "average_turnover_20d": 1886286045.0,
-      "liquidity_note": "20日平均概算売買代金 18.86億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "9706",
-      "name": "日本空港ビルデング",
-      "price": 6347.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 6223.0,
-      "recent_low_distance_pct": 1.9536789034189428,
-      "average_turnover_20d": 3259927910.0,
-      "liquidity_note": "20日平均概算売買代金 32.60億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "9204",
-      "name": "スカイマーク",
-      "price": 494.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 475.0,
-      "recent_low_distance_pct": 3.8461538461538436,
-      "average_turnover_20d": 306455995.0,
-      "liquidity_note": "20日平均概算売買代金 3.06億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "3064",
-      "name": "ＭｏｎｏｔａＲＯ",
-      "price": 2356.5,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2280.0,
-      "recent_low_distance_pct": 3.246339910884788,
-      "average_turnover_20d": 3712790662.5,
-      "liquidity_note": "20日平均概算売買代金 37.13億円",
-      "fundamental_available": 7
-    },
-    {
-      "code": "2002",
-      "name": "日清製粉グループ本社",
-      "price": 2364.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2320.0,
-      "recent_low_distance_pct": 1.8612521150592198,
-      "average_turnover_20d": 2582598892.5,
-      "liquidity_note": "20日平均概算売買代金 25.83億円",
-      "fundamental_available": 7
-    }
-  ]
+  "rows": []
 }
