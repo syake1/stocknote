@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-22",
-  "checked": 3584,
+  "checked": 3616,
   "target": 3689,
   "rows": [
     {
@@ -702,6 +702,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "4720",
       "name": "城南進学研究社"
+    },
+    {
+      "price": 24349999104.0,
+      "ichimoku": true,
+      "macd_event": "0ライン上でGC",
+      "code": "4722",
+      "name": "フューチャー"
     },
     {
       "price": 1590.0,
