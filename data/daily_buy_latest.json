@@ -1,6 +1,29 @@
 {
-  "price_session": "2026-12-23",
-  "checked": 3681,
+  "price_session": "2026-12-24",
+  "checked": 3662,
   "target": 3689,
-  "rows": []
+  "rows": [
+    {
+      "code": "7867",
+      "name": "タカラトミー",
+      "price": 5117.0,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 5065.0,
+      "recent_low_distance_pct": 1.0162204416650389,
+      "average_turnover_20d": 3726819250.0,
+      "liquidity_note": "20日平均概算売買代金 37.27億円",
+      "fundamental_available": 7
+    },
+    {
+      "code": "9204",
+      "name": "スカイマーク",
+      "price": 512.0,
+      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
+      "recent_low": 475.0,
+      "recent_low_distance_pct": 7.2265625,
+      "average_turnover_20d": 279608995.0,
+      "liquidity_note": "20日平均概算売買代金 2.80億円",
+      "fundamental_available": 7
+    }
+  ]
 }
