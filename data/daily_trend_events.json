@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-24",
-  "checked": 3588,
+  "checked": 3615,
   "target": 3689,
   "rows": [
     {
@@ -2277,6 +2277,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "9913",
       "name": "日邦産業"
+    },
+    {
+      "price": 474.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9929",
+      "name": "平和紙業"
     },
     {
       "price": 2750.0,
