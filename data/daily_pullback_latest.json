@@ -1,111 +1,47 @@
 {
-  "price_session": "2026-12-24",
-  "checked": 3661,
+  "price_session": "2026-12-25",
+  "checked": 3643,
   "target": 3689,
   "rows": [
     {
-      "price": 3595.0,
-      "low": 3505.0,
-      "bb_lower": 3506.0720753702903,
-      "average_turnover_20d": 51850975.0,
-      "code": "2477",
-      "name": "手間いらず"
-    },
-    {
-      "price": 4179.0,
-      "low": 4177.0,
-      "bb_lower": 4178.30796324746,
-      "average_turnover_20d": 3412627280.0,
-      "code": "2579",
-      "name": "コカ・コーラ　ボトラーズジャパンホールディングス"
-    },
-    {
-      "price": 3222.0,
-      "low": 3175.0,
-      "bb_lower": 3198.2879456378987,
-      "average_turnover_20d": 1761106650.0,
-      "code": "2670",
-      "name": "エービーシー・マート"
-    },
-    {
-      "price": 3060.0,
-      "low": 3060.0,
-      "bb_lower": 3070.215725603408,
-      "average_turnover_20d": 10491325.0,
-      "code": "3068",
-      "name": "ＷＤＩ"
-    },
-    {
-      "price": 955.0,
-      "low": 940.0,
-      "bb_lower": 943.8920699269531,
-      "average_turnover_20d": 1946005.0,
-      "code": "3223",
-      "name": "エスエルディー"
-    },
-    {
-      "price": 1169.0,
-      "low": 1125.0,
-      "bb_lower": 1129.2347080763438,
-      "average_turnover_20d": 5766905.0,
-      "code": "3484",
-      "name": "イノベーションホールディングス"
-    },
-    {
-      "price": 5670.0,
-      "low": 5670.0,
-      "bb_lower": 6249.153309506672,
-      "average_turnover_20d": 14949414900.0,
+      "price": 4670.0,
+      "low": 4670.0,
+      "bb_lower": 5735.29338549657,
+      "average_turnover_20d": 14093442250.0,
       "code": "4588",
       "name": "オンコリスバイオファーマ"
     },
     {
-      "price": 257.0,
+      "price": 260.0,
       "low": 255.0,
-      "bb_lower": 256.86153366134715,
-      "average_turnover_20d": 13369720.0,
+      "bb_lower": 256.6291931347411,
+      "average_turnover_20d": 14107880.0,
       "code": "6538",
       "name": "ディスラプターズ"
     },
     {
-      "price": 1130.0,
-      "low": 1101.0,
-      "bb_lower": 1111.5952286849822,
-      "average_turnover_20d": 11744130.0,
-      "code": "6554",
-      "name": "エスユーエス"
-    },
-    {
-      "price": 2394.0,
-      "low": 2352.0,
-      "bb_lower": 2395.3810495088856,
-      "average_turnover_20d": 4853750.0,
+      "price": 2368.0,
+      "low": 2354.0,
+      "bb_lower": 2381.2214771310128,
+      "average_turnover_20d": 4733750.0,
       "code": "7021",
       "name": "ニッチツ"
     },
     {
-      "price": 2343.0,
-      "low": 2326.0,
-      "bb_lower": 2345.3523924972988,
-      "average_turnover_20d": 401689775.0,
+      "price": 7740.0,
+      "low": 7700.0,
+      "bb_lower": 7728.771643565428,
+      "average_turnover_20d": 3076464850.0,
+      "code": "7581",
+      "name": "サイゼリヤ"
+    },
+    {
+      "price": 2324.0,
+      "low": 2322.0,
+      "bb_lower": 2338.794071644221,
+      "average_turnover_20d": 394708695.0,
       "code": "7839",
       "name": "ＳＨＯＥＩ"
-    },
-    {
-      "price": 5117.0,
-      "low": 5065.0,
-      "bb_lower": 5076.78738626096,
-      "average_turnover_20d": 3726819250.0,
-      "code": "7867",
-      "name": "タカラトミー"
-    },
-    {
-      "price": 6151.0,
-      "low": 6132.0,
-      "bb_lower": 6169.420786543022,
-      "average_turnover_20d": 3170869700.0,
-      "code": "9706",
-      "name": "日本空港ビルデング"
     }
   ]
 }
