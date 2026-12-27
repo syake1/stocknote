@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-25",
-  "checked": 3595,
+  "checked": 3614,
   "target": 3689,
   "rows": [
     {
@@ -912,6 +912,13 @@
       "macd_event": "",
       "code": "5918",
       "name": "瀧上工業"
+    },
+    {
+      "price": 20070.0,
+      "ichimoku": true,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "5922",
+      "name": "那須電機鉄工"
     },
     {
       "price": 635.0,
