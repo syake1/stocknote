@@ -1,47 +1,199 @@
 {
-  "price_session": "2026-12-25",
-  "checked": 3661,
+  "price_session": "2026-12-28",
+  "checked": 3649,
   "target": 3689,
   "rows": [
     {
-      "price": 4670.0,
-      "low": 4670.0,
-      "bb_lower": 5735.29338549657,
-      "average_turnover_20d": 14093442250.0,
+      "price": 508.0,
+      "low": 496.0,
+      "bb_lower": 501.6330457750527,
+      "average_turnover_20d": 1381980.0,
+      "code": "2300",
+      "name": "きょくとう"
+    },
+    {
+      "price": 2051.5,
+      "low": 2033.0,
+      "bb_lower": 2048.039962335223,
+      "average_turnover_20d": 2259926922.5,
+      "code": "2501",
+      "name": "サッポロビール"
+    },
+    {
+      "price": 4121.0,
+      "low": 4106.0,
+      "bb_lower": 4128.59052316634,
+      "average_turnover_20d": 3132646705.0,
+      "code": "2579",
+      "name": "コカ・コーラ　ボトラーズジャパンホールディングス"
+    },
+    {
+      "price": 1290.0,
+      "low": 1279.0,
+      "bb_lower": 1280.3189793286547,
+      "average_turnover_20d": 2047105.0,
+      "code": "2668",
+      "name": "タビオ"
+    },
+    {
+      "price": 3161.0,
+      "low": 3136.0,
+      "bb_lower": 3175.300870328311,
+      "average_turnover_20d": 1728035130.0,
+      "code": "2670",
+      "name": "エービーシー・マート"
+    },
+    {
+      "price": 601.0,
+      "low": 599.0,
+      "bb_lower": 599.2965920775358,
+      "average_turnover_20d": 1419880.0,
+      "code": "2736",
+      "name": "フェスタリアホールディングス"
+    },
+    {
+      "price": 126.0,
+      "low": 126.0,
+      "bb_lower": 126.09242945271389,
+      "average_turnover_20d": 5995425.0,
+      "code": "2778",
+      "name": "パレモ・ホールディングス"
+    },
+    {
+      "price": 3060.0,
+      "low": 3055.0,
+      "bb_lower": 3056.638030721532,
+      "average_turnover_20d": 10842450.0,
+      "code": "3068",
+      "name": "ＷＤＩ"
+    },
+    {
+      "price": 2691.0,
+      "low": 2598.5,
+      "bb_lower": 2733.597581230703,
+      "average_turnover_20d": 6138309082.5,
+      "code": "3086",
+      "name": "Ｊ．フロント　リテイリング"
+    },
+    {
+      "price": 1019.0,
+      "low": 1015.0,
+      "bb_lower": 1017.5679639642773,
+      "average_turnover_20d": 5877165.0,
+      "code": "3140",
+      "name": "ＢＲＵＮＯ"
+    },
+    {
+      "price": 9561.0,
+      "low": 9504.0,
+      "bb_lower": 9590.979552196339,
+      "average_turnover_20d": 1544298045.0,
+      "code": "4194",
+      "name": "ビジョナル"
+    },
+    {
+      "price": 3970.0,
+      "low": 3970.0,
+      "bb_lower": 5125.322630377522,
+      "average_turnover_20d": 13073053300.0,
       "code": "4588",
       "name": "オンコリスバイオファーマ"
     },
     {
-      "price": 260.0,
-      "low": 255.0,
-      "bb_lower": 256.6291931347411,
-      "average_turnover_20d": 14107880.0,
-      "code": "6538",
-      "name": "ディスラプターズ"
-    },
-    {
-      "price": 2368.0,
+      "price": 2433.0,
       "low": 2354.0,
-      "bb_lower": 2381.2214771310128,
-      "average_turnover_20d": 4733750.0,
+      "bb_lower": 2381.5398417290817,
+      "average_turnover_20d": 4457190.0,
       "code": "7021",
       "name": "ニッチツ"
     },
     {
-      "price": 7740.0,
-      "low": 7700.0,
-      "bb_lower": 7728.771643565428,
-      "average_turnover_20d": 3076464850.0,
+      "price": 1900.0,
+      "low": 1891.0,
+      "bb_lower": 1894.134090482493,
+      "average_turnover_20d": 154367615.0,
+      "code": "7366",
+      "name": "ＬＩＴＡＬＩＣＯ"
+    },
+    {
+      "price": 5500.0,
+      "low": 5300.0,
+      "bb_lower": 5336.854520606499,
+      "average_turnover_20d": 298581400.0,
+      "code": "7504",
+      "name": "高速"
+    },
+    {
+      "price": 6370.0,
+      "low": 6200.0,
+      "bb_lower": 6256.465333335273,
+      "average_turnover_20d": 2656280350.0,
+      "code": "7552",
+      "name": "ハピネット"
+    },
+    {
+      "price": 7700.0,
+      "low": 7580.0,
+      "bb_lower": 7648.053918658083,
+      "average_turnover_20d": 3055463450.0,
       "code": "7581",
       "name": "サイゼリヤ"
     },
     {
-      "price": 2324.0,
-      "low": 2322.0,
-      "bb_lower": 2338.794071644221,
-      "average_turnover_20d": 394708695.0,
+      "price": 2383.0,
+      "low": 2366.0,
+      "bb_lower": 2371.226113604449,
+      "average_turnover_20d": 705384272.5,
+      "code": "7616",
+      "name": "コロワイド"
+    },
+    {
+      "price": 2331.0,
+      "low": 2323.0,
+      "bb_lower": 2330.018902185357,
+      "average_turnover_20d": 378017050.0,
       "code": "7839",
       "name": "ＳＨＯＥＩ"
+    },
+    {
+      "price": 701.0,
+      "low": 691.0,
+      "bb_lower": 696.2921726379707,
+      "average_turnover_20d": 3437480.0,
+      "code": "7847",
+      "name": "グラファイトデザイン"
+    },
+    {
+      "price": 4969.0,
+      "low": 4933.0,
+      "bb_lower": 5010.778265852695,
+      "average_turnover_20d": 3470566670.0,
+      "code": "7867",
+      "name": "タカラトミー"
+    },
+    {
+      "price": 3565.0,
+      "low": 3530.0,
+      "bb_lower": 3570.8800308438063,
+      "average_turnover_20d": 5513850.0,
+      "code": "8039",
+      "name": "築地魚市場"
+    },
+    {
+      "price": 3645.0,
+      "low": 3590.0,
+      "bb_lower": 3594.7747584986955,
+      "average_turnover_20d": 1357725.0,
+      "code": "8225",
+      "name": "タカチホ"
+    },
+    {
+      "price": 2048.0,
+      "low": 2025.0,
+      "bb_lower": 2050.1553147019013,
+      "average_turnover_20d": 146580305.0,
+      "code": "9308",
+      "name": "乾汽船"
     }
   ]
 }
