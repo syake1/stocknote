@@ -1,28 +1,17 @@
 {
-  "price_session": "2026-12-28",
-  "checked": 3673,
+  "price_session": "2026-12-29",
+  "checked": 3671,
   "target": 3689,
   "rows": [
     {
-      "code": "7839",
-      "name": "ＳＨＯＥＩ",
-      "price": 2331.0,
-      "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
-      "recent_low": 2322.0,
-      "recent_low_distance_pct": 0.38610038610038533,
-      "average_turnover_20d": 378017050.0,
-      "liquidity_note": "20日平均概算売買代金 3.78億円",
-      "fundamental_available": 7
-    },
-    {
       "code": "7504",
       "name": "高速",
-      "price": 5500.0,
+      "price": 5540.0,
       "buy_reason": "75日・200日線が横ばい以上、雲の上、BB下限到達後の反発",
       "recent_low": 5300.0,
-      "recent_low_distance_pct": 3.6363636363636376,
-      "average_turnover_20d": 298581400.0,
-      "liquidity_note": "20日平均概算売買代金 2.99億円",
+      "recent_low_distance_pct": 4.332129963898912,
+      "average_turnover_20d": 281913750.0,
+      "liquidity_note": "20日平均概算売買代金 2.82億円",
       "fundamental_available": 7
     }
   ]
