@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-28",
-  "checked": 3601,
+  "checked": 3615,
   "target": 3689,
   "rows": [
     {
@@ -324,6 +324,13 @@
       "macd_event": "0ライン上でGC",
       "code": "3221",
       "name": "ヨシックスホールディングス"
+    },
+    {
+      "price": 1637261312.0,
+      "ichimoku": false,
+      "macd_event": "GC後の0ライン上抜け",
+      "code": "3276",
+      "name": "ＪＰＭＣ"
     },
     {
       "price": 1302.0,
