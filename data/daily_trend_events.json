@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-29",
-  "checked": 3595,
+  "checked": 3602,
   "target": 3689,
   "rows": [
     {
@@ -1971,6 +1971,13 @@
       "name": "精工技研"
     },
     {
+      "price": 969.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6836",
+      "name": "ぷらっとホーム"
+    },
+    {
       "price": 1104.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
@@ -2116,6 +2123,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "7040",
       "name": "サン・ライフホールディング"
+    },
+    {
+      "price": 1332.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "7046",
+      "name": "ＴＤＳＥ"
     },
     {
       "price": 574.0,
