@@ -1,6 +1,6 @@
 {
   "price_session": "2026-12-30",
-  "checked": 3584,
+  "checked": 3606,
   "target": 3689,
   "rows": [
     {
@@ -1794,6 +1794,13 @@
       "macd_event": "GC後の0ライン上抜け",
       "code": "9324",
       "name": "安田倉庫"
+    },
+    {
+      "price": 888.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "9330",
+      "name": "揚羽"
     },
     {
       "price": 371.0,
