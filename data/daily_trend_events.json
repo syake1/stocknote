@@ -1159,6 +1159,13 @@
       "name": "三井海洋開発"
     },
     {
+      "price": 2551.0,
+      "ichimoku": true,
+      "macd_event": "",
+      "code": "6282",
+      "name": "オイレス工業"
+    },
+    {
       "price": 140.0,
       "ichimoku": false,
       "macd_event": "GC後の0ライン上抜け",
